@@ -190,5 +190,5 @@ asks the user. A missing or unparseable `scope/behavior impact` counts as `unsur
 SDD always reads and writes OpenSpec filesystem artifacts under
 `{store-root}/openspec/changes/{change-name}/`. Git history provides the audit trail.
 openspec never stages or commits; agents never commit or stage the specs repo
-(`~/dev/specter`): it is committed only when the user explicitly asks, via `git-ops` (invariant 5); agents only report changed files. No SDD agent commits.
+(`{{SPECTER_ROOT}}`): it is committed only when the user explicitly asks, via `git-ops` (invariant 5); agents only report changed files. No SDD agent commits.
 Engram is not an SDD artifact store and has no SDD persistence mode or fallback.

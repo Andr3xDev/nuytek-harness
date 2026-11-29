@@ -5,7 +5,7 @@ description: Periodic health pass over Engram, CodeGraph and specs; one report, 
 Activate MAINTENANCE MODE for: $ARGUMENTS
 
 Project: `$ARGUMENTS`, default the current project. Only orchestrate the agents below; do not redo their logic.
-Inputs: repo path from the current repo (or `~/dev/specter/repos.yaml`); store id via the orchestrator's SDD store resolution, matching `stores.<id>.engram` to the project.
+Inputs: repo path from the current repo (or `{{SPECTER_ROOT}}/repos.yaml`); store id via the orchestrator's SDD store resolution, matching `stores.<id>.engram` to the project.
 
 1. In parallel, read-only:
    - `engram-ops`: `/memory` `review` and `doctor` modes, given the Engram project name.

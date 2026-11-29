@@ -14,4 +14,4 @@ Activate INIT-PROJECT MODE for: $ARGUMENTS
    - `.engram/config.json` or `openspec/config.yaml` pointer: `specter-ops` `pointer <repo-path> <store-id>`. Give the project name only when `.engram/config.json` is missing or wrong; it must match the `stores.<id>.engram` entry for the repo, so `register` runs first. If only `openspec/config.yaml` is missing, omit the project name.
    - Engram project unknown to Engram: `engram-ops` project creation.
    - CodeGraph index: `codegraph-ops` `codegraph init <repo>`, with explicit AUTH.
-5. Report the result. `~/dev/specter` is not committed unless the user asks.
+5. Report the result. `{{SPECTER_ROOT}}` is not committed unless the user asks.
