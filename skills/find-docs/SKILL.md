@@ -2,19 +2,15 @@
 name: find-docs
 description: >-
   Retrieves up-to-date documentation, API references, and code examples for any
-  developer technology. Use this skill whenever the user asks about a specific
-  library, framework, SDK, CLI tool, or cloud service -- even for well-known ones
-  like React, Next.js, Prisma, Express, Tailwind, Django, or Spring Boot. Your
-  training data may not reflect recent API changes or version updates.
+  developer technology. Use this skill when a question or task about a specific
+  library, framework, SDK, CLI tool, or cloud service involves real uncertainty
+  that training data may not settle: an unknown or unsure API signature,
+  version-specific behavior, a configuration option, a version migration, setup
+  instructions, or library-specific debugging.
 
-  Always use for: API syntax questions, configuration options, version migration
-  issues, "how do I" questions mentioning a library name, debugging that involves
-  library-specific behavior, setup instructions, and CLI tool usage.
-
-  Use even when you think you know the answer -- do not rely on training data
-  for API details, signatures, or configuration options as they are frequently
-  outdated. Always verify against current docs. Prefer this over web search for
-  library documentation and API details.
+  Do not pull docs by reflex: skip it when the API is already confirmed in the
+  code, dependencies, or docs at hand. When in real doubt, prefer this over web
+  search for library documentation and API details.
 ---
 
 # Documentation Lookup
@@ -62,7 +58,7 @@ Each result includes:
    - Benchmark score (higher is better, 100 is the maximum)
 3. If multiple good matches exist, acknowledge this but proceed with the most relevant one
 4. If no good matches exist, clearly state this and suggest query refinements
-5. For ambiguous queries, request clarification before proceeding with a best-guess match
+5. For ambiguous queries, proceed with the best guess and report the assumption to your caller
 
 ### Version-specific IDs
 
@@ -96,11 +92,8 @@ The output contains two types of content: **code snippets** (titled, with langua
 ## Error Handling
 
 If MCP call fails with quota/auth error ("Monthly quota reached" or "quota exceeded"):
-1. Inform the user their Context7 quota is exhausted
-2. Do not silently fall back to training data
-3. Ask whether to continue from training knowledge and clearly note it may be outdated
-
-Do not silently fall back to training data — always tell the user why Context7 was not used.
+1. Report the quota/auth failure to your caller
+2. Never fall back silently to training data; if you continue from training knowledge, state the assumption and that it may be outdated
 
 ## Common Mistakes
 

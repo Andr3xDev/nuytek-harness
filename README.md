@@ -60,20 +60,18 @@ flowchart TD
             RED["TDD 1: test-writer, RED"] --> GREEN["TDD 2: implementer, GREEN"]
         end
         BUILD --> REV["Review: code-reviewer, or judgment-day on request"]
-        REV -->|blockers| BUILD
-        REV --> CHK{User review}
-        CHK -->|adjust| BUILD
-        CHK -->|ok| GIT[git-ops commit]
+        REV -->|blockers and needed warnings| BUILD
+        REV --> GIT[git-ops commit]
     end
 
-    CHK -->|scope or design change| SDD
+    REV -.->|scope or behavior change: ask user| SDD
     GIT --> NEXT{More phases?}
     NEXT -->|yes| BUILD
     NEXT -->|no| VER[sdd-verify]
     VER --> ARC[sdd-archive]
 ```
 
-Not a one-shot system: I work with the orchestrator in a constant back-and-forth, and it never writes code itself — it delegates and asks before anything of consequence. Work moves in iterations: build, review, my review, adjust until it's right. When an iteration is good, git-ops commits it and we move to the next phase of the SDD plan; if an adjustment changes scope or design, the SDD artifacts are updated first. TDD, when worth it, is two separate steps: test-writer writes failing tests (RED), then implementer makes them pass (GREEN). Verify and archive happen once, when every phase is done.
+Not a one-shot system: the orchestrator never writes code itself — it delegates and asks before anything of consequence. Planning is a constant back-and-forth: I review the exploration and approve the plan. Once I approve the plan and ask to implement, the run is unattended: build, review, fix needed findings, git-ops commits each good iteration, and the next phase of the SDD plan starts. It stops only for failures, decisions I must make, or protected actions, and ends with one final report. If a deviation changes scope or behavior, it asks me first; minor deviations update the SDD design and are listed in the report. Archive and tracker updates wait for my OK. TDD, when worth it, is two separate steps: test-writer writes failing tests (RED), then implementer makes them pass (GREEN). Verify and archive happen once, when every phase is done.
 
 ### Agents
 
@@ -81,7 +79,7 @@ Reference: [agents/README.md](agents/README.md).
 
 | Group | Agents |
 |---|---|
-| Orchestration | `tech-orchestrator`, `strategist` |
+| Orchestration | `tech-orchestrator` |
 | Build / write | `builder`, `quick-builder` |
 | TDD | `test-writer`, `implementer` |
 | Review | `code-reviewer`, `judge-a`, `judge-b` |
@@ -125,9 +123,15 @@ Custom slash commands.
 | `/pr-review` | Draft PR review comments, never posts |
 | `/clear-comments` | Audit noisy or stale comments |
 | `/clear-tests` | Audit low-value or overlapping tests |
+| `/clear-dead` | Audit unused code and orphan files; report first |
 | `/codegraph` | Check or maintain CodeGraph indexes |
 | `/memory` | Review or curate Engram memory |
 | `/specter` | Manage OpenSpec stores, repos.yaml and spec health |
+| `/status` | Read-only snapshot: done, in progress, next step |
+| `/maintenance` | Health pass over Engram, CodeGraph and specs |
+| `/clear-full` | Run `clear-comments`, `clear-tests` and `clear-dead` with one combined report |
+| `/clean` | Post-merge cleanup of issue, worktree and local branch |
+| `/init-project` | Set up Engram, CodeGraph and OpenSpec store for a repo |
 
 ### Hooks
 
@@ -141,7 +145,7 @@ Custom slash commands.
 | `codegraph prompt-hook` | CodeGraph context on each prompt |
 | Notification sounds | Sound on agent completion and permission prompts |
 
-The guard hook asks before deletes outside the safe set, `git stash` and `git clean` without dry-run; native `permissions` ask before force push, remote branch delete, `reset --hard`, `clean -f` and `codegraph uninit`. Worktree remove/prune, local branch delete, `git restore` and `git checkout -- <path>` run without a prompt and need specific user authorization.
+The guard hook asks before deletes outside the safe set, `git stash` and `git clean` without dry-run; native `permissions` ask before force push, remote branch delete, `reset --hard`, `clean -f` and `codegraph uninit`. Worktree remove/prune and local branch delete are free for git-ops only (denied to other named agents); `git restore` and `git checkout -- <path>` (also `git checkout .`, tree-ish plus path, and forced `git checkout|switch -f`, `--ours|--theirs`) ask for writer agents outside the RULES allow-list; RULES (read-only) agents are denied (the main thread has no Bash). All need specific user authorization.
 
 ### Plugins
 

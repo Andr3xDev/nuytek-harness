@@ -19,9 +19,9 @@ COMPONENT_TABLE=(
   "claude-hud-config file claude/claude-hud-config.json .claude/plugins/claude-hud/config.json 1"
   "common-sdd file shared/common-sdd.md .claude/common-sdd.md 1"
   "engram-protocol file shared/engram-protocol.md .claude/engram-protocol.md 1"
-  "context7 file shared/rules/context7.md .claude/rules/context7.md 1"
   "codegraph-health filex scripts/codegraph-health.sh .local/bin/codegraph-health -"
   "claude-out-context filex claude/scripts/claude-out-context.sh .local/bin/claude-out-context -"
+  "ponytail-band file claude/ponytail-band .claude/.ponytail-band -"
 )
 
 declare -gA KIND SRC DEST PULL
@@ -44,7 +44,7 @@ install_generic() {
       clean_pycache "$src"
       snapshot "$dest"
       rm -rf -- "$dest"
-      copy_tree "$src" "$dest"
+      copy_tree "$src" "$dest" --exclude='./README.md'
       clean_pycache "$dest"
       if [ "$kind" = dirx ]; then chmod +x "$dest"/*.sh 2>/dev/null || true; fi
       render_listed "$dest"
@@ -327,6 +327,11 @@ pull_all() {
       cp -p "$REFRESH_BACKUPS/$stamp/${file#"$ROOT"/}" "$file"
       echo "skipped ${file#"$ROOT"/}: deployed copy names another Specter root; reinstall first"
     done
+    # install excludes the top-level README.md, so the deployed dir never has it
+    rel="${SRC[$name]#"$ROOT"/}"
+    if [ -d "${SRC[$name]}" ] && [ ! -e "${SRC[$name]}/README.md" ] && [ -f "$REFRESH_BACKUPS/$stamp/$rel/README.md" ]; then
+      cp "$REFRESH_BACKUPS/$stamp/$rel/README.md" "${SRC[$name]}/README.md"
+    fi
   done < <(pulled_components)
   clean_pycache "$ROOT/claude/hooks"
   find "$ROOT" -name .DS_Store -not -path "$ROOT/.git/*" -delete

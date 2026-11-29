@@ -80,14 +80,6 @@ needs  = ["engram"]
 pull   = true
 
 [[component]]
-name   = "context7"
-kind   = "file"
-source = "shared/rules/context7.md"
-target = ".claude/rules/context7.md"
-needs  = []
-pull   = true
-
-[[component]]
 name   = "codegraph-health"
 kind   = "filex"
 source = "scripts/codegraph-health.sh"
@@ -99,6 +91,13 @@ name   = "claude-out-context"
 kind   = "filex"
 source = "claude/scripts/claude-out-context.sh"
 target = ".local/bin/claude-out-context"
+needs  = []
+
+[[component]]
+name   = "ponytail-band"
+kind   = "file"
+source = "claude/ponytail-band"
+target = ".claude/.ponytail-band"
 needs  = []
 
 [[component]]

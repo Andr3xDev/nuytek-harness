@@ -70,10 +70,9 @@ Write the complete artifact to its OpenSpec file under
 | spec | `specs/{subproject}/{domain}/spec.md` | sdd-spec |
 | design | `design.md` | sdd-design |
 | tasks | `tasks.md` | sdd-tasks |
-| apply-progress | `apply-progress.md` | implementer |
+| apply-progress | `apply-progress.md` | implementer, builder |
 | verify-report | `verify-report.md` (carries a `status:` line: `done`/`partial`/`blocked`, as defined in `sdd-verify.md`) | sdd-verify |
 | archive-report | `archive-report.md` | sdd-archive |
-| state | `state.yaml` | orchestrator |
 
 ### Delta spec format
 
@@ -153,6 +152,7 @@ executive_summary: 1-3 sentence summary of what was done
 artifacts: list of artifact keys or paths written
 next_recommended: next SDD phase to run, or "none"
 risks: risks discovered, or "none"
+learnings: durable findings or none
 ```
 
 Do not save SDD artifacts to Engram. The orchestrator handles non-SDD session summaries
@@ -175,8 +175,12 @@ architecture) still gets the full depth.
 ## G. Living design
 
 `design.md` stays current during implementation. When implementation proves a design decision wrong,
-the implementing agent (builder/implementer) reports it as `design deviation` in its report; the
-orchestrator delegates `sdd-design` right away for a small update before more implementation.
+the implementing agent (builder/implementer) reports it as `design deviation` (what, why) plus
+`scope/behavior impact: yes|no|unsure`. It is minor (`no`) only if no spec scenario, public
+interface, dependency, or file outside the tasks scope changes. A minor deviation: the orchestrator
+delegates `sdd-design` right away for a small update before more implementation, the run continues,
+and the design update is listed in the final report. `yes` or `unsure`: the orchestrator stops and
+asks the user. A missing or unparseable `scope/behavior impact` counts as `unsure`.
 `sdd-verify` still runs once at the end, also for long changes, and flags any unrecorded deviation.
 
 ---
