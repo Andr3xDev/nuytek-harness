@@ -176,7 +176,6 @@ Verify:
 □ proposal exists in the OpenSpec change folder
 □ design exists
 □ tasks exist
-□ If feature emits events: schema defined (trigger event-schema skill)
 ```
 
 If any required artifact is missing → delegate to the corresponding SDD agent first.
