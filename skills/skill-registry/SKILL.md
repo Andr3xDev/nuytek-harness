@@ -64,10 +64,6 @@ Apply a conditional skill only when both the role and task trigger match.
 | Skill | Eligible roles | Task trigger |
 |---|---|---|
 | find-docs | tech-orchestrator, builder, test-writer, implementer, debugger, sdd-explore, sdd-design, aws | Library, framework, SDK, API, CLI, cloud service, setup, migration, or API uncertainty. |
-| refactoring-techniques | builder, implementer, debugger, code-reviewer | Refactor or behavior-preserving restructuring. |
-| senior-architect | tech-orchestrator, sdd-explore, sdd-propose, sdd-design | Architecture, system design, database choice, stack evaluation, dependency analysis, or trade-off comparison. |
-| software-design-patterns | sdd-explore, sdd-design | Choosing, understanding, or identifying a design pattern. |
-| event-schema | tech-orchestrator, builder, test-writer, implementer, debugger, code-reviewer, sdd-explore, sdd-propose, sdd-spec, sdd-design, sdd-verify | Domain event, event schema, event-driven behavior, or emitted event. |
 | context-compact | tech-orchestrator | Context compaction, reset, clear, or state recovery. |
 | skill-registry | tech-orchestrator, builder | Skill installation, removal, creation, movement, rename, registry refresh, or role-policy change. |
 | judgment-day | tech-orchestrator | User explicitly asks for adversarial review, dual review, judgment day, or critical review protocol. |
@@ -87,10 +83,6 @@ Apply a conditional skill only when both the role and task trigger match.
 | SDD protocol | `/home/andrex/.claude/common-sdd.md` |
 | md-style-guide | `/home/andrex/.claude/skills/md-style-guide/SKILL.md` |
 | find-docs | `/home/andrex/.claude/skills/find-docs/SKILL.md` |
-| refactoring-techniques | `/home/andrex/.claude/skills/refactoring-techniques/SKILL.md` |
-| senior-architect | `/home/andrex/.claude/skills/senior-architect/SKILL.md` |
-| software-design-patterns | `/home/andrex/.claude/skills/software-design-patterns/SKILL.md` |
-| event-schema | `/home/andrex/.claude/skills/event-schema/SKILL.md` |
 | context-compact | `/home/andrex/.claude/skills/context-compact/SKILL.md` |
 | skill-registry | `/home/andrex/.claude/skills/skill-registry/SKILL.md` |
 | judgment-day | `/home/andrex/.claude/skills/judgment-day/SKILL.md` |

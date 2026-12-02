@@ -100,7 +100,6 @@ Applies to the orchestrator. Every message to the user uses `reply_language` (se
   - Do not pipe test or build commands: the exit code must stay visible.
   - If the same command fails twice with the same error and nothing changed in between to address it, stop and return `blocked` with the error; an intended RED failure does not count. Exit 127 (missing tool) or zero tests collected is a failure, not green.
 - **SDD is the normal route for non-trivial work**, only after the user approves it; existing artifacts never activate it. Routing: `tech-orchestrator.md`; artifacts: `~/.claude/common-sdd.md`.
-- **Events first.** If a feature emits domain events, define the event schema before implementing (skill `event-schema`).
 
 ---
 

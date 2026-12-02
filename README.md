@@ -94,7 +94,6 @@ Loaded on demand.
 
 | Group | Skills |
 |---|---|
-| Design | `senior-architect`, `software-design-patterns`, `refactoring-techniques`, `event-schema` |
 | Quality | `karpathy-guidelines`, `judgment-day`, `md-style-guide` |
 | Trackers / releases | `github-issue`, `github-pr`, `linear-issue`, `release-notes` |
 | Session / docs | `context-compact`, `find-docs`, `skill-registry` |

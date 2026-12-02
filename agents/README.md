@@ -62,8 +62,7 @@ Never delegate to external plugin agents (`cavecrew-builder`, `cavecrew-investig
 `cavecrew-reviewer`, or any agent from the Caveman or Ponytail plugins); route only to named
 harness agents. Caveman and Ponytail are used only as skills, never as agents.
 
-Conditional skills (`find-docs`, `refactoring-techniques`, `senior-architect`,
-`software-design-patterns`, `event-schema`, `context-compact`, `skill-registry`, and the
+Conditional skills (`find-docs`, `context-compact`, `skill-registry`, and the
 tracker skills `github-issue`, `github-pr`, `linear-issue`, `release-notes`)
 are injected only for roles and tasks listed in the registry. Judgment-day belongs only
 to the orchestrator, only on explicit user request, never the judges. Runtime plugin activation is separate from this

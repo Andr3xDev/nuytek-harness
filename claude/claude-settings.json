@@ -180,6 +180,7 @@
     "claude-hud@claude-hud": true,
     "engram@engram": true,
     "ponytail@ponytail": true,
+    "impeccable@impeccable": true,
     "nuytek-harness-observatory@nuytek-harness-observatory": true
   },
   "pluginConfigs": {
@@ -208,6 +209,12 @@
         "repo": "Gentleman-Programming/engram"
       }
     },
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
+    },
     "ponytail": {
       "source": {
         "source": "github",
@@ -220,6 +227,9 @@
         "repo": "Andr3xDev/nuytek-harness-observatory"
       }
     }
+  },
+  "env": {
+    "PONYTAIL_SUBAGENT_MATCHER": "^(builder|implementer|test-writer)$"
   },
   "agent": "tech-orchestrator",
   "effortLevel": "medium",
