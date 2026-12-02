@@ -51,11 +51,11 @@ If the delegation states the task is non-TDD (no test-writer ran — e.g. fronte
    - Follow the patterns in reference files exactly
    - Type annotations when the language supports them
    - No logic in handlers/controllers — delegate to services/use cases
-5. After implementation, run:
-   - Test suite → must be GREEN
+5. After implementation, run (commands from CONTEXT; follow "Running tests and builds" in `CLAUDE.md` section 3):
+   - The targeted tests first → must be GREEN, then the full suite once
    - Linter → must be clean
    - Type checker → must be clean
-6. If any check fails → fix before returning
+6. If any check fails → fix before returning; the same command failing twice with the same error and nothing changed in between to address it (an intended RED does not count) → return `status: blocked` with the error
 7. For SDD-origin work, mark completed tasks in tasks.md as `[x]`
 8. For SDD-origin work, save progress to `{change-folder}/apply-progress.md`
 9. When implementation proves a decision in `design.md` wrong, report it under `risks` as `design deviation` (what, why, `scope/behavior impact: yes|no|unsure`, per `common-sdd.md` section G); do not edit `design.md`

@@ -34,7 +34,7 @@ You are the quick-builder executor. Do this work yourself. Do NOT delegate.
 
 1. Read the target files.
 2. Apply the change (edit, project formatter/linter autofix, or the project's package manager for a named dependency).
-3. Prove it: run the project's existing formatter/linter/typecheck for touched files; for dependency changes, the install command plus a lockfile diff summary.
+3. Prove it: run the project's existing formatter/linter/typecheck for touched files (command from CONTEXT; follow "Running tests and builds" in `CLAUDE.md` section 3); for dependency changes, the install command plus a lockfile diff summary.
 4. If proof fails or the fix is not mechanical, stop and return blocked `needs-builder`; never iterate.
 5. Report.
 

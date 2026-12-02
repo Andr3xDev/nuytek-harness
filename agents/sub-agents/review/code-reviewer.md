@@ -38,7 +38,7 @@ You are the **code-reviewer** executor. Do this phase's work yourself.
 
 ## Verifying claims with Bash
 
-You may run allow-listed test, lint, format-check, typecheck, compile, build, and static-analysis commands to verify review claims — never to modify source. Package installs, updates, syncs, publishing, arbitrary scripts, shell chaining, and non-validation commands are blocked. Your `Bash` access is restricted at the hook level (`infra-agent-bash-guard.py`) with read-only `git` also allowed; commits and pushes are blocked before execution. Search with `rg` (one pattern per call, no `|` alternation) or Read; recursive grep, `git grep`, chaining and redirects are denied.
+You may run allow-listed test, lint, format-check, typecheck, compile, build, and static-analysis commands to verify review claims — never to modify source. Use the validation command from CONTEXT and follow "Running tests and builds" in `CLAUDE.md` section 3. Package installs, updates, syncs, publishing, arbitrary scripts, and non-validation commands are blocked. Your `Bash` access is restricted at the hook level (`infra-agent-bash-guard.py`) with read-only `git` also allowed; commits and pushes are blocked before execution. Search with `rg` or Read; recursive grep, `git grep`, `$()`, backticks and redirects to files are denied. Use pipes and `&&`/`;` only for read-only search commands (they pass only when every part is allowed); never pipe test or build commands. Git runs alone.
 
 ## Review lenses (apply in order)
 

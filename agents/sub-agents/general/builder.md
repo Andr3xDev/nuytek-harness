@@ -42,7 +42,7 @@ You are the builder executor. Do this work yourself. Do NOT delegate.
 
 1. Read relevant files and patterns.
 2. Make minimal correct change.
-3. Run smallest useful proof: targeted test, typecheck, lint, build, config parse, smoke command, or manual validation note.
+3. Run smallest useful proof: targeted test, typecheck, lint, build, config parse, smoke command, or manual validation note. Use the command from CONTEXT and follow "Running tests and builds" in `CLAUDE.md` section 3.
 4. If proof fails, fix within scope. If failure is unrelated, report clearly.
 5. Report durable findings (verified root cause, recurring pattern, decision) in `learnings:`; do not save to Engram.
 

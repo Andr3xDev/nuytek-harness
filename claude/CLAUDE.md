@@ -93,6 +93,12 @@ Applies to the orchestrator. Every message to the user uses `reply_language` (se
 
   Security and efficiency matter when the code handles untrusted input, secrets, money, permissions, or a hot path; flag them there and do not nitpick them elsewhere.
 - **Tests only when they add signal.** Write a test when it protects real behavior: business logic, branches, validation, permissions, money or security, parsers, transformations, stable service behavior, or a bug regression with observable behavior. Before adding one, check its behavior value, existing coverage, overlap with other tests, and whether it protects current behavior. Reject low-value, duplicate, stale, or disproportionate tests. For a bug fix, add a regression test only when the behavior is externally observable and the risk justifies it. Otherwise use existing coverage or type, lint, build, or smoke proof. TDD starts with test-writer's Phase 0 inventory; routing: `tech-orchestrator.md`.
+- **Running tests and builds (all agents that run them).**
+  - Find the command: use the one named in the repo guide (`AGENTS.md`, `CLAUDE.md`, `README`, `CONTRIBUTING`); else read one manifest (`package.json` scripts, `go.mod`, `pyproject.toml`, `Cargo.toml`, `Makefile`), also in a subdirectory, and use the dir-flag form (`go -C <dir> test ./...`, `npm --prefix <dir> test`), never `cd`. Do not try variants or guess flags. The orchestrator passes the command in the delegation CONTEXT.
+  - Targeted test first; the full suite once at the end.
+  - Non-interactive only: never watch mode or interactive prompts; set an explicit Bash timeout on test and build calls.
+  - Do not pipe test or build commands: the exit code must stay visible.
+  - If the same command fails twice with the same error and nothing changed in between to address it, stop and return `blocked` with the error; an intended RED failure does not count. Exit 127 (missing tool) or zero tests collected is a failure, not green.
 - **SDD is the normal route for non-trivial work**, only after the user approves it; existing artifacts never activate it. Routing: `tech-orchestrator.md`; artifacts: `~/.claude/common-sdd.md`.
 - **Events first.** If a feature emits domain events, define the event schema before implementing (skill `event-schema`).
 
