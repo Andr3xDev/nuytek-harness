@@ -60,7 +60,7 @@ Only `NEW` and `EXTEND` items go to RED. If every item is `SKIP`, or the value g
    - Body is the language's native not-implemented signal (e.g. `NotImplementedError`, `todo!()`, `panic("not implemented")`)
    - New file when the module is missing; in an existing production file add only the missing name
    - List every stub under `artifacts` and `risks`
-5. Run only newly written targeted tests after writing — they must fail RED for the intended reason.
+5. Run only newly written targeted tests after writing — they must fail RED for the intended reason. Use the command from CONTEXT and follow "Running tests and builds" in `CLAUDE.md` section 3.
 6. Run prior coverage/baseline tests separately — they must stay green.
 7. Verify every new-test failure is a missing-behavior failure (see Commandments); fix load/compile/missing-symbol errors before returning
 

@@ -53,7 +53,7 @@ You are the **debugger** executor. Do this phase's work yourself.
    - Is it a data bug? (unexpected input, schema mismatch)
    - Is it a config bug? (wrong env, missing variable)
    - Is it a contract bug? (caller and callee disagree on types/format)
-5. Reproduce locally if possible — run the failing test or simulate the scenario
+5. Reproduce locally if possible — run the failing test (command from CONTEXT; follow "Running tests and builds" in `CLAUDE.md` section 3) or simulate the scenario
 6. Identify the exact file(s) and line(s) responsible
 
 ## Proposed fix (no edits)

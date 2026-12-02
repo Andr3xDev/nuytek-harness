@@ -17,6 +17,7 @@ The `aws` role is denied Lambda/ECS/EC2 reads that return environment variables 
 Every agent may use `git -C <absolute path>` to reach another repo; a relative
 `-C` path is denied, and read-only roles match their allow-list with `-C`
 stripped.
+Watch-mode test/build runs never exit: denied for every named agent_type, `ask` for the main thread.
 
 Native `permissions.ask` still covers `git reset --hard`, `git clean -f` and
 force/delete push in plain `git <sub>` form; the
@@ -47,7 +48,12 @@ git-ops only: `git worktree remove|prune`. Free for the main thread only:
 named agents ask.
 Deny wins over ask: read-only roles keep denying
 stash, non-dry clean, restore, branch delete and file deletion. Their
-metacharacter check is quote-aware. Limits: like git detection, `sh -c "rm x"`,
+metacharacter check is quote-aware. A restricted role may chain with `|`, `||`, `&&` and `;` (and
+redirect to `/dev/null` or `2>&1`, as standalone words) only when every segment alone is allowed;
+git segments never chain. The chain split ignores quoting, so a quoted separator such as
+`rg ';' src` is split too and fails closed (denied). `go -C <dir>` and `npm --prefix <dir>` are
+reduced to `go` and `npm` before matching, so the plain allow-list entries decide them.
+Limits: like git detection, `sh -c "rm x"`,
 `eval`, `su -c "rm x"`, launchers that take a command (`strace`, `parallel`,
 `ssh`) and variable-built commands evade it.
 """
@@ -157,7 +163,7 @@ VALIDATION_DENY = [
     "vitest *--update*", "vitest *-u", "vitest *-u *", "vitest *--outputFile*",
     "node *--test-update-snapshots*", "node *--test-reporter-destination*",
     "tflint *--init*", "tflint *--fix*",  # --init downloads plugins; --fix rewrites files
-    "jest *--init*", "jest *--watch*",  # --init writes a config file; --watch never exits
+    "jest *--init*",  # writes a config file
     "qmllint *--fix*", "qmllint *--write-defaults*", "qmllint *--json*", "qmllint *--qmljsdebugger*",
     "*gradle* *publish*", "*gradlew* *publish*", "*mvn* *deploy*", "*mvnw* *deploy*",
     "*gradle* *upload*", "*gradlew* *upload*", "*mvn* *upload*", "*mvnw* *upload*",
@@ -280,6 +286,19 @@ ROLE_LOGS = [
 
 ALWAYS_DENIED_SUBSTRINGS = ("$(", "`", "\n", "$'", '$"')
 OPERATOR_TOKEN = re.compile(r"[();<>|&]*[&;<>|][();<>|&]*")
+COMPOSITION_SEPARATORS = {"|", "||", "&&", ";"}
+# Only these exact standalone words are dropped; any other redirect stays an operator and is denied.
+SAFE_REDIRECT = re.compile(r"(?<![^\s|;])(?:2>&1|>/dev/null|2>/dev/null)(?![^\s|;])")
+TOOL_DIR_FLAG = re.compile(r"^(\s*(?:go\s+-C|npm\s+--prefix))\s+[A-Za-z0-9._/~][A-Za-z0-9._/~-]*(?=\s)")
+WATCH_RUNNERS = {
+    "npm", "pnpm", "yarn", "bun", "npx", "jest", "vitest", "tsc", "node", "gradle", "gradlew", "ruff", "pyright",
+}
+# Whole tokens; `--watchman` is not watch mode, and `--watch=false|0|no` (the Jest CI idiom) turns watch off.
+WATCH_TOKEN = re.compile(r"--watch(?:All)?(?:=(?!(?:false|0|no)$).*)?|--continuous|test:watch")
+WATCH_DENY_HINT = (
+    "Blocked by infra-agent-bash-guard: watch mode never exits; run the test or build once "
+    "(for example `--watchAll=false`)."
+)
 
 SPECTER_GREP_ROLES = ("specter-ops", "sdd-explore", "sdd-spec")
 
@@ -432,6 +451,24 @@ def has_relative_git_dash_c(command: str) -> bool:
 def strip_git_dash_c(command: str) -> str:
     """Drop leading `-C <abs>` so a `-C` read matches the same allow-list entry as its plain form."""
     return re.sub(rf"^(\s*git){DASH_C_PREFIX}", r"\1", command)
+
+
+def strip_tool_dir_flag(command: str) -> str:
+    """Reduce `go -C <dir> ...` and `npm --prefix <dir> ...` to `go ...` and `npm ...` so the anchored
+    allow and deny entries decide them; the dir token cannot start with `-` or hold operators."""
+    return TOOL_DIR_FLAG.sub(lambda match: match.group(1).split()[0], command)
+
+
+def is_watch_run(command: str) -> bool:
+    """True for a test/build runner started in watch or continuous mode (it never exits)."""
+    try:
+        tokens = shlex.split(command)
+    except ValueError:
+        tokens = command.split()
+    if not tokens or os.path.basename(tokens[0]) not in WATCH_RUNNERS:
+        return False
+    runner = os.path.basename(tokens[0])
+    return any(WATCH_TOKEN.fullmatch(t) or (runner == "tsc" and t == "-w") for t in tokens[1:])
 
 
 def is_staging_git(subcommand: str, args) -> bool:
@@ -979,6 +1016,54 @@ def has_substitution_delete(command: str) -> bool:
     return False
 
 
+def _split_composed(command: str):
+    """Token lists per segment when `command` only chains with `|`, `||`, `&&`, `;` and only redirects
+    to `/dev/null` or `2>&1`; None for anything else (substitution, newline, file redirect, `&`, subshell)."""
+    if any(substring in command for substring in ALWAYS_DENIED_SUBSTRINGS):
+        return None
+    lexer = shlex.shlex(SAFE_REDIRECT.sub(" ", command), posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    lexer.commenters = ""
+    try:
+        tokens = list(lexer)
+    except ValueError:
+        return None
+    segments, current = [], []
+    for token in tokens:
+        if token in COMPOSITION_SEPARATORS:
+            segments.append(current)
+            current = []
+        elif OPERATOR_TOKEN.fullmatch(token):
+            return None
+        else:
+            current.append(token)
+    segments.append(current)
+    return segments
+
+
+def _composed_verdict(agent_type: str, command: str):
+    """Allow a chained or piped command only when every segment passes the role's own checks;
+    git runs alone (invariant 5), so a git segment is never accepted here."""
+    hint = (
+        f"Blocked by infra-agent-bash-guard: '{agent_type}' agent is read-only; run each part as an "
+        f"allowed read-only command (pipes, &&, ||, ; are fine between allowed commands; the only "
+        f"redirects accepted are `2>&1`, `>/dev/null`, `2>/dev/null`, as standalone words; no $(), "
+        f"backticks or newlines; git runs alone). Use "
+        f"`go -C <dir> test ./...` or `npm --prefix <dir> test` instead of cd. "
+        f"Do not pipe test or build commands: keep the exit code visible."
+    )
+    segments = _split_composed(command)
+    if segments is None:
+        return "deny", hint
+    for tokens in segments:
+        if not tokens or os.path.basename(tokens[0]) == "git":
+            return "deny", hint
+        verdict = _decide(agent_type, shlex.join(tokens))
+        if verdict is None or verdict[0] != "allow":
+            return "deny", hint + (f" Rejected part: {verdict[1]}" if verdict else "")
+    return "allow", f"infra-agent-bash-guard: every part matches '{agent_type}' read-only allow-list."
+
+
 def _decide(agent_type: str, command: str):
     calls = git_invocations(command)
     if has_relative_git_dash_c(command):
@@ -1049,7 +1134,12 @@ def _decide(agent_type: str, command: str):
             for index, (subcommand, args) in enumerate(calls)
             if (verdict := discard_verdict(agent_type, command, index == 0, len(calls) == 1, subcommand, args))
         ]
-        return min(verdicts, key=lambda verdict: VERDICT_SEVERITY[verdict[0]], default=None)
+        if verdicts:
+            return min(verdicts, key=lambda verdict: VERDICT_SEVERITY[verdict[0]])
+        if is_watch_run(command):
+            # The main thread may legitimately start a user-driven background watcher.
+            return ("ask" if agent_type is None else "deny"), WATCH_DENY_HINT
+        return None
 
     if any(subcommand == "branch" and is_deleting_git(subcommand, args) for subcommand, args in calls):
         return "deny", (
@@ -1063,17 +1153,14 @@ def _decide(agent_type: str, command: str):
         )
 
     if has_shell_metacharacters(command):
-        return "deny", (
-            f"Blocked by infra-agent-bash-guard: '{agent_type}' agent is "
-            f"read-only and command chaining/substitution characters "
-            f"(&&, ;, |, $(), backticks, newlines, redirects) are not "
-            f"permitted, regardless of allow-list matches. Run the command alone: "
-            f"no cd, &&, ;, pipes or redirects."
-        )
+        return _composed_verdict(agent_type, command)
 
+    command = strip_tool_dir_flag(command)
     original_command = command
     command = " ".join(command.split())  # native globs match literal spaces, so extra whitespace must not hide a command
 
+    if is_watch_run(command):
+        return "deny", WATCH_DENY_HINT
     if (
         matches_any(command, VALIDATION_DENY + READ_FS_DENY)
         or is_tree_write(command)
@@ -1824,6 +1911,63 @@ def _run_selftest() -> int:
         ("code-reviewer", "mvn test", "allow"),
         ("code-reviewer", "jest --init", "deny"),
         ("code-reviewer", "jest --watch", "deny"),
+        ("code-reviewer", "npm test -- --watch", "deny"),
+        ("code-reviewer", "npm run test:watch", "deny"),
+        ("code-reviewer", "tsc -w", "deny"),
+        ("code-reviewer", "tsc --noEmit --watch", "deny"),
+        ("code-reviewer", "node --test --watch", "deny"),
+        ("code-reviewer", "gradle test --continuous", "deny"),
+        ("code-reviewer", "jest --watchAll", "deny"),
+        ("code-reviewer", "go -C tui test ./...", "allow"),
+        ("code-reviewer", "go -C tui vet ./...", "allow"),
+        ("code-reviewer", "npm --prefix web test", "allow"),
+        ("code-reviewer", "npm --prefix web run lint", "allow"),
+        ("code-reviewer", "npm --prefix web run lint:fix", "deny"),
+        ("code-reviewer", "npm --prefix web test -- --watch", "deny"),
+        ("code-reviewer", "go -C tui run evil.go test", "deny"),
+        ("code-reviewer", "go -C tui env -w X=y test", "deny"),
+        ("code-reviewer", "npm --prefix web install pkg test", "deny"),
+        ("code-reviewer", "npm --prefix web exec evil test", "deny"),
+        ("code-reviewer", "npm --prefix web publish run build", "deny"),
+        ("code-reviewer", "go -C -x test ./...", "deny"),
+        ("code-reviewer", "rg -- '--watch' docs", "allow"),
+        ("code-reviewer", "rg test:watch package.json", "allow"),
+        ("code-reviewer", "head -n 1 >/dev/null", "allow"),
+        ("code-reviewer", "head -n 1 | wc -l 2>&1", "allow"),
+        ("code-reviewer", "ls >/dev/null; rm x", "deny"),
+        ("code-reviewer", "ls |& wc", "deny"),
+        ("code-reviewer", "wc < file", "deny"),
+        ("code-reviewer", "wc <<< foo", "deny"),
+        ("code-reviewer", "wc <(ls)", "deny"),
+        ("code-reviewer", "ls >| out", "deny"),
+        ("code-reviewer", "ls &> out", "deny"),
+        ("code-reviewer", "ls 1>&2", "deny"),
+        ("code-reviewer", "ls >&2", "deny"),
+        ("explorer", "rg foo src | head -20", "allow"),
+        ("explorer", "ls src && cat README.md", "allow"),
+        ("explorer", "rg foo src 2>/dev/null | wc -l", "allow"),
+        ("explorer", "rg 'a|b' src", "allow"),
+        ("explorer", "rg foo src > out.txt", "deny"),
+        ("explorer", "rg foo src >> out.txt", "deny"),
+        ("explorer", "echo $(ls)", "deny"),
+        ("explorer", "ls `pwd`", "deny"),
+        ("explorer", "ls src; rm -rf src", "deny"),
+        ("explorer", "ls src | xargs rm", "deny"),
+        ("explorer", "ls src &", "deny"),
+        ("explorer", "cd src && ls", "deny"),
+        ("explorer", "git status | head", "deny"),
+        ("explorer", "ls && git status", "deny"),
+        ("explorer", "rg foo .env | head", "deny"),
+        ("code-reviewer", "rg foo src | head -20", "allow"),
+        ("code-reviewer", "jest --watchAll=false", "allow"),
+        ("code-reviewer", "npm test -- --watch=false", "allow"),
+        ("code-reviewer", "jest --watch=true", "deny"),
+        ("builder", "npm test -- --watch", "deny"),
+        (None, "npm test -- --watch", "ask"),
+        ("builder", "npm test -- --watchAll=false", None),
+        ("builder", "go test ./...", None),
+        ("code-reviewer", "go -C tui test ./... && go -C tui vet ./...", "allow"),
+        ("code-reviewer", "go -C tui test ./... && ruff format .", "deny"),
         ("code-reviewer", "qmllint --fix main.qml", "deny"),
         ("sdd-archive", "ls changes/archive", "allow"),
         ("code-reviewer", "vitest run", "allow"),
@@ -2179,7 +2323,9 @@ def _run_selftest() -> int:
     reason = decide("sdd-propose", "openspec store setup x --path ~/dev/specter/x")[1]
     assert "specter-ops" in reason, reason
     reason = decide("specter-ops", "cd ~/dev/specter && ls")[1]
-    assert "Run the command alone" in reason, reason
+    assert "go -C <dir> test" in reason, reason
+    reason = decide("code-reviewer", "jest --watch")[1]
+    assert reason == WATCH_DENY_HINT, reason
     reason = decide("sdd-propose", "openspec store setup x")[1]
     assert "specter-ops" in reason and "unquoted" not in reason, reason
     reason = decide("specter-ops", "openspec store setup x")[1]

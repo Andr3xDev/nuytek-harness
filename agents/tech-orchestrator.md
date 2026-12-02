@@ -228,6 +228,8 @@ Do NOT inline full artifact content — subagents read directly from the filesys
 Implementation delegation CONTEXT must state the change's `skip_specs` value; `builder` or `implementer` runs
 `openspec validate "<change>" --store <store-id> --strict --json` before implementation; put the command, with the real change and store ids, in that CONTEXT.
 
+Delegations to agents that run tests or builds (`builder`, `quick-builder`, `test-writer`, `implementer`, `code-reviewer`, `debugger`, `sdd-verify`) carry the validation command in CONTEXT: detect it once per run following "Running tests and builds" in `CLAUDE.md` section 3, name the targeted-test form when known, and reuse it; if no command can be found, say so instead of letting the agent guess.
+
 | Phase | Reads | Writes |
 |-------|-------|--------|
 | sdd-propose | nothing | proposal and change scaffold |
