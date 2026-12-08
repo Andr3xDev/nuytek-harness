@@ -4,7 +4,8 @@ description: |
   Archive a completed and verified change. Use when verification has passed and
   the change needs to be closed. Archives the change via the openspec CLI,
   persists final state.
-model: claude-haiku-5-5
+model: haiku
+effort: max
 tools:
   - Read
   - Write

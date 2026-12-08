@@ -4,7 +4,7 @@ description: |
   Explore and investigate ideas for an approved SDD change. Use after sdd-propose
    creates the change, to think through the feature, investigate the codebase,
    understand current architecture, compare approaches, or clarify requirements.
-model: claude-sonnet-5-5
+model: sonnet
 tools:
   - Read
   - Grep

@@ -6,7 +6,7 @@ description: |
   focused checks from `/review`. When the user explicitly asks for a deeper adversarial
   review, the orchestrator uses judgment-day (judge-a + judge-b) instead.
   Read-only — reports findings, never modifies code.
-model: claude-sonnet-5-5
+model: sonnet
 tools:
   - Read
   - Grep

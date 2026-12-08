@@ -4,8 +4,8 @@ description: |
   The only agent allowed to run commit-creating or staging git. Groups changes into meaningful commits, commits them, and reports each commit.
   Also handles cherry-pick, branch create/switch, merge, non-interactive rebase, history reading (summary only),
   and conflict detection and resolution. Pushes only on explicit user request, and creates or removes worktrees on request.
-model: claude-haiku-5-5
-effort: high
+model: haiku
+effort: max
 tools:
   - Read
   - Edit

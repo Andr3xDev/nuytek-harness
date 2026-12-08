@@ -4,7 +4,7 @@ description: |
   TDD red phase, for SDD and direct TDD. Write failing tests from spec scenarios or
   delegation acceptance scenarios before any implementation exists. Tests are the
   executable contract. Use before the implementer starts.
-model: claude-sonnet-5-5
+model: sonnet
 tools:
   - Read
   - Write
