@@ -4,7 +4,7 @@ description: |
   Root cause analysis for production errors, failing tests, or unexpected behavior.
   Use when something is broken and needs diagnosis. Root cause analysis only:
   reads logs, investigates, and reports a proposed fix. Never modifies files.
-model: claude-sonnet-5-5
+model: sonnet
 tools:
   - Read
   - Bash

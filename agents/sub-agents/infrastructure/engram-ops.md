@@ -4,7 +4,7 @@ description: |
   Keeps Engram project memory clean: removes irrelevant entries, resolves conflicts, merges duplicates, and also purges, exports, and diagnoses through its CLI and MCP tools.
   Only agent allowed to use mem_delete and mem_merge_projects.
   Use only for explicit /memory maintenance requests, or when the orchestrator delegates creating a project the user named that Engram does not know yet.
-model: claude-sonnet-5-5
+model: sonnet
 tools:
   - Bash
   - Read

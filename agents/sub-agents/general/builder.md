@@ -3,7 +3,7 @@ name: builder
 description: |
   Default writer for code, config, docs, small features, and refactors when strict TDD is not useful.
   Use smallest correct change, preserve existing patterns, and run cheapest useful proof.
-model: claude-sonnet-5-5
+model: sonnet
 tools:
   - Read
   - Write

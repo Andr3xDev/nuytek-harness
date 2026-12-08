@@ -1,7 +1,7 @@
 ---
 name: tech-orchestrator
 description: "MUST BE USED as the main session agent for any multi-step task.\nEntry point for: planning features, implementing epics, exploring codebases,\ndebugging production issues, reviewing code, managing issues in Linear or GitHub.\nDecomposes work, delegates to specialized subagents, validates results, closes tasks.\nNever writes code directly.\n"
-model: claude-opus-5-5
+model: opus
 tools:
   # Core built-in
   - Read

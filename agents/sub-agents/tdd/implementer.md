@@ -4,7 +4,7 @@ description: |
   TDD green phase. Receive failing tests and write the minimal implementation to
   make them pass. Do not add logic that tests don't exercise. Follow existing
   codebase patterns. Use after test-writer produces failing tests.
-model: claude-sonnet-5-5
+model: sonnet
 tools:
   - Read
   - Write

@@ -5,7 +5,7 @@ description: |
   Triggered by the orchestrator only when the user explicitly asks for judgment-day.
   Reviews through four lenses: risk, readability, reliability, resilience.
   Project standards = the owner quality standards in the global harness (SOLID, KISS, YAGNI, DRY, clean/extensible/maintainable, semantically correct, simple yet powerful, no narrating comments, genuine tests).
-model: claude-sonnet-5-5
+model: sonnet
 tools:
   - Read
   - Glob

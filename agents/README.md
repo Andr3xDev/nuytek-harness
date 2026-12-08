@@ -72,7 +72,7 @@ delegation policy.
 
 ## Explorer
 
-`explorer` (`sub-agents/general/explorer.md`) is a read-only agent (haiku-5-5, effort xhigh; tools Read/Glob/Grep/Bash, codegraph, engram-read; Bash limited by the guard to read-only fs and git read commands). The orchestrator delegates reading to it when a task needs 4+ files or one very large file. It returns only what is needed, with `path:line` evidence. It is distinct from `sdd-explore`, which belongs to the SDD flow and writes `explore.md`.
+`explorer` (`sub-agents/general/explorer.md`) is a read-only agent (haiku, effort max; tools Read/Glob/Grep/Bash, codegraph, engram-read; Bash limited by the guard to read-only fs and git read commands). The orchestrator delegates reading to it when a task needs 4+ files or one very large file. It returns only what is needed, with `path:line` evidence. It is distinct from `sdd-explore`, which belongs to the SDD flow and writes `explore.md`.
 
 <br>
 

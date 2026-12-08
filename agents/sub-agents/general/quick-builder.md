@@ -4,8 +4,8 @@ description: |
   Executes low-complexity work: small edits, formatting, lint fixes (formatter/linter autofix),
   adding or bumping a dependency the orchestrator names (package + version), config value tweaks.
   No new logic, design judgment, or ambiguous behavior.
-model: claude-haiku-5-5
-effort: high
+model: haiku
+effort: max
 tools:
   - Read
   - Edit
