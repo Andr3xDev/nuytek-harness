@@ -153,7 +153,13 @@ artifacts: list of artifact keys or paths written
 next_recommended: next SDD phase to run, or "none"
 risks: risks discovered, or "none"
 learnings: durable findings or none
+questions: optional; open decisions, each with title, impact (scope | behavior | architecture | quality),
+           context (facts found, options), recommendation
 ```
+
+Subagents never ask the user: apply the recommendation as an assumption, finish the artifact, and list the
+open decision in `questions`; the orchestrator decides which reach the user at the next gate. Facts the
+codebase can answer are never questions.
 
 Do not save SDD artifacts to Engram. The orchestrator handles non-SDD session summaries
 under the global memory protocol.
@@ -192,3 +198,25 @@ SDD always reads and writes OpenSpec filesystem artifacts under
 openspec never stages or commits; agents never commit or stage the specs repo
 (`{{SPECTER_ROOT}}`): it is committed only when the user explicitly asks, via `git-ops` (invariant 5); agents only report changed files. No SDD agent commits.
 Engram is not an SDD artifact store and has no SDD persistence mode or fallback.
+
+---
+
+## I. Quality contract
+
+`design.md` ends with a Quality contract that turns design decisions into checkable rules for builders
+and reviewers. Right-size it like the rest of the design: a small change may need two lines.
+
+```
+### Quality contract
+- **Level**: architecture level per feature touched (L1, L2, L3, per architecture-standards)
+- **Placement**: where new code goes (feature, module, folder) and why
+- **Nearest example**: existing file(s) whose shape new code imitates
+- **Boundaries**: what may depend on what; public APIs to use; what not to touch
+- **Reuse**: existing helpers or components to reuse instead of writing new ones
+- **Accepted exceptions**: signal or standard exceptions agreed with the user, with reason
+```
+
+Builders follow it; code-reviewer checks the diff against it. A deviation the builder reported as a
+`design deviation` follows section G (the orchestrator decides or asks per G); the reviewer raises a
+BLOCKER only for an unreported deviation. A justification in `risks` is not an accepted exception unless
+the "Accepted exceptions" line lists it. Signals are never blocking.

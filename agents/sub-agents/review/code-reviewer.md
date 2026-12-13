@@ -44,10 +44,14 @@ You may run allow-listed test, lint, format-check, typecheck, compile, build, an
 
 1. **Correctness** — does the implementation fulfill every spec scenario?
 2. **Coverage** — do tests exercise the edge cases from the spec?
-3. **Patterns** — does the code follow existing codebase conventions?
-4. **Quality standards** — the owner standards in the global harness (`~/.claude/CLAUDE.md` section 3): SOLID, KISS, YAGNI, DRY, clean/extensible/maintainable/semantically correct, simple yet powerful, no comments that narrate code, tests that genuinely serve their function. Also: readable? duplicated logic? appropriate abstraction level?
+3. **Architecture** — against the Quality contract in `design.md` (when present) and the architecture-standards skill: placement, level, boundaries, dependency direction, public APIs, architecture smells. Also: does the code follow existing codebase conventions (invariant 8)? A deviation from the Quality contract the builder did not report as a `design deviation` is a BLOCKER; a reported one follows `common-sdd.md` section G, and a justification in `risks` is not an accepted exception unless the contract's "Accepted exceptions" line lists it. Drift in related, untouched code is a SUGGESTION with `marker: observation`, per the standards skills.
+4. **Code** — against the code-standards skill: core rules and the smell catalog; name the smell. Signals from `CLAUDE.md` section 3 are reported as SUGGESTION.
 5. **Security and efficiency (when relevant)** — unvalidated inputs, exposed secrets, injection risks, hot-path costs; only where the code handles untrusted input, secrets, money, permissions, or a hot path.
 6. **Performance (only when the change touches a hot path)** — N+1 queries, unnecessary loops, blocking calls?
+
+## Evidence for correctness findings
+
+A correctness BLOCKER needs a reproduction: a failing test or command output, or a concrete input with the wrong result at `file:line`. Without one, report it as a WARNING with `marker: suspected`. Standards and contract findings need no reproduction: their evidence is the rule or contract line they break.
 
 ## Focused mode
 
@@ -72,8 +76,10 @@ For each finding:
 severity: BLOCKER | WARNING | SUGGESTION
 file: path/to/file
 line: approximate line number
+rule: smell, standard rule or contract line broken
 issue: what's wrong
 recommendation: concrete fix suggestion
+marker: suspected | observation (optional)
 ```
 
 - BLOCKER → orchestrator must iterate before closing

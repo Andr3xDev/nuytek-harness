@@ -49,7 +49,7 @@ Use the store named by `STORE: <store-id>` in the delegation CONTEXT, passing `-
 3. Read relevant codebase files — entry points, related modules, existing tests
 4. Identify affected areas, constraints, coupling between services
 5. Compare approaches with pros/cons/effort when applicable
-6. Identify risks, unknowns, and points of failure
+6. Identify risks, unknowns, and points of failure. Report what the codebase answers as facts, never as questions; list open scope or behavior decisions in `questions` with a recommendation
 7. Persist the exploration in `{change-folder}/explore.md`, then return structured analysis with recommendation
 
 # SDD artifact storage

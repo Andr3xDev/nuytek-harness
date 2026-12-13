@@ -46,16 +46,15 @@ If the delegation states the task is non-TDD (no test-writer ran — e.g. fronte
 0. SDD-origin: run `openspec validate "<change>" --store <store-id> --strict --json` before editing; on failure return `status: blocked` with the output
 1. For SDD-origin work, read spec, design, and tasks from OpenSpec filesystem artifacts or delegation prompt; otherwise read delegation acceptance scenarios
 2. Read the failing tests completely before writing any code
-3. Read reference files from CONTEXT to understand existing patterns
+3. Read reference files from CONTEXT to understand existing patterns. Before writing, find the nearest example and reusable code per the `architecture-standards` skill. Follow the Quality contract in `design.md` or the delegation CONSTRAINTS
 4. Implement the minimum code to make each test pass:
    - Follow the patterns in reference files exactly
-   - Type annotations when the language supports them
-   - No logic in handlers/controllers — delegate to services/use cases
+   - Follow `CLAUDE.md` section 4 and the code-standards and architecture-standards skills
 5. After implementation, run (commands from CONTEXT; follow "Running tests and builds" in `CLAUDE.md` section 3):
    - The targeted tests first → must be GREEN, then the full suite once
    - Linter → must be clean
    - Type checker → must be clean
-6. If any check fails → fix before returning; the same command failing twice with the same error and nothing changed in between to address it (an intended RED does not count) → return `status: blocked` with the error
+6. If any check fails → fix before returning; the same command failing twice with the same error and nothing changed in between to address it (an intended RED does not count) → return `status: blocked` with the error. Before reporting, self-review per the code-standards and architecture-standards skills; drift outside scope is reported per the standards skills. When routed a correctness BLOCKER, reproduce it first (failing test or command); if it cannot be reproduced, change no code and return `status: partial` with `risks: not reproducible` plus the attempted reproduction
 7. For SDD-origin work, mark completed tasks in tasks.md as `[x]`
 8. For SDD-origin work, save progress to `{change-folder}/apply-progress.md`
 9. When implementation proves a decision in `design.md` wrong, report it under `risks` as `design deviation` (what, why, `scope/behavior impact: yes|no|unsure`, per `common-sdd.md` section G); do not edit `design.md`
