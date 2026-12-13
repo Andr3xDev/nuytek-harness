@@ -43,18 +43,19 @@ not a runtime plugin.
 | Role | Always inject |
 |---|---|
 | tech-orchestrator | caveman, karpathy-guidelines (+ SDD protocol only when the user approved SDD) |
-| builder | ponytail |
+| builder | ponytail, architecture-standards, code-standards |
 | quick-builder | none |
 | git-ops | caveman-commit |
-| test-writer | ponytail |
-| implementer | ponytail |
+| test-writer | ponytail, code-standards |
+| implementer | ponytail, architecture-standards, code-standards |
 | debugger | karpathy-guidelines |
 | explorer | karpathy-guidelines |
-| code-reviewer | karpathy-guidelines |
-| judge-a | karpathy-guidelines |
-| judge-b | karpathy-guidelines |
+| code-reviewer | karpathy-guidelines, architecture-standards, code-standards |
+| judge-a | karpathy-guidelines, architecture-standards, code-standards |
+| judge-b | karpathy-guidelines, architecture-standards, code-standards |
 | sdd-explore, sdd-verify | karpathy-guidelines, SDD protocol |
-| sdd-propose, sdd-spec, sdd-design, sdd-tasks, sdd-archive | karpathy-guidelines, SDD protocol, md-style-guide |
+| sdd-propose, sdd-spec, sdd-tasks, sdd-archive | karpathy-guidelines, SDD protocol, md-style-guide |
+| sdd-design | karpathy-guidelines, SDD protocol, md-style-guide, architecture-standards |
 | aws, codegraph-ops, engram-ops, specter-ops | none |
 
 ## Conditional Role Skills
@@ -72,6 +73,8 @@ Apply a conditional skill only when both the role and task trigger match.
 | github-issue | tech-orchestrator | GitHub issue in a repo without a Linear team. |
 | github-pr | tech-orchestrator | Write, open, or rewrite a PR title or description. |
 | release-notes | tech-orchestrator | Release notes, GitHub release body, changelog entry, or chat release message. |
+| grilling | tech-orchestrator | Planning (the user asks for a plan, or the SDD gates), new module or feature (per skill `grilling` When to grill), or the user asks to be grilled ("grill me", "pregúntame"). Never for fixes, small adjustments, or exact changes. |
+| architecture-standards | sdd-propose, sdd-explore, tech-orchestrator | The change creates a feature, module or project, or moves feature boundaries; for tech-orchestrator: running a grilling round on architecture or placement (grilling branch 3 / gate 2). |
 
 ## Exact Paths
 
@@ -82,6 +85,9 @@ Apply a conditional skill only when both the role and task trigger match.
 | karpathy-guidelines | `/home/andrex/.claude/skills/karpathy-guidelines/SKILL.md` |
 | SDD protocol | `/home/andrex/.claude/common-sdd.md` |
 | md-style-guide | `/home/andrex/.claude/skills/md-style-guide/SKILL.md` |
+| architecture-standards | `/home/andrex/.claude/skills/architecture-standards/SKILL.md` |
+| code-standards | `/home/andrex/.claude/skills/code-standards/SKILL.md` |
+| grilling | `/home/andrex/.claude/skills/grilling/SKILL.md` |
 | find-docs | `/home/andrex/.claude/skills/find-docs/SKILL.md` |
 | context-compact | `/home/andrex/.claude/skills/context-compact/SKILL.md` |
 | skill-registry | `/home/andrex/.claude/skills/skill-registry/SKILL.md` |
