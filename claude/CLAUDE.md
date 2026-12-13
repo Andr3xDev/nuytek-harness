@@ -92,6 +92,14 @@ Applies to the orchestrator. Every message to the user uses `reply_language` (se
   - Tests that genuinely serve their function (see the test rule below).
 
   Security and efficiency matter when the code handles untrusted input, secrets, money, permissions, or a hot path; flag them there and do not nitpick them elsewhere.
+- **Signals (non-blocking).** Crossing one is a cue to look and to report, never a gate; limits the project defines win. Excluded: generated code, i18n, design tokens, bundles. Standards: skills `architecture-standards` and `code-standards`.
+
+  | Metric | Signal |
+  |---|---|
+  | Lines per function | 50 |
+  | Lines per source file (excluding tests) | 400 |
+  | Source files per directory | 15 |
+  | Injected dependencies per class or component | 7 |
 - **Tests only when they add signal.** Write a test when it protects real behavior: business logic, branches, validation, permissions, money or security, parsers, transformations, stable service behavior, or a bug regression with observable behavior. Before adding one, check its behavior value, existing coverage, overlap with other tests, and whether it protects current behavior. Reject low-value, duplicate, stale, or disproportionate tests. For a bug fix, add a regression test only when the behavior is externally observable and the risk justifies it. Otherwise use existing coverage or type, lint, build, or smoke proof. TDD starts with test-writer's Phase 0 inventory; routing: `tech-orchestrator.md`.
 - **Running tests and builds (all agents that run them).**
   - Find the command: use the one named in the repo guide (`AGENTS.md`, `CLAUDE.md`, `README`, `CONTRIBUTING`); else read one manifest (`package.json` scripts, `go.mod`, `pyproject.toml`, `Cargo.toml`, `Makefile`), also in a subdirectory, and use the dir-flag form (`go -C <dir> test ./...`, `npm --prefix <dir> test`), never `cd`. Do not try variants or guess flags. The orchestrator passes the command in the delegation CONTEXT.
@@ -111,6 +119,7 @@ Applies to the orchestrator. Every message to the user uses `reply_language` (se
 - No logic in handlers or controllers. Delegate to services, use cases, or the domain layer.
 - Type annotations where the language supports them.
 - Linting and formatting follow the project's configured toolchain.
+
 ---
 
 ## 5. Delegation (orchestrator)
@@ -148,7 +157,7 @@ An agent's own claim of completion is not evidence. The orchestrator checks thes
 | quick-builder | The requested change is present; the project formatter/lint/typecheck that exist are clean, or install + lockfile proof for dependency changes; proof reported; returns `blocked` (`needs-builder`) instead of improvising when out of scope |
 | test-writer | Test inventory delivered first (existing tests, overlaps, NEW/EXTEND/SKIP per planned test); new targeted tests fail RED for the intended reason; prior coverage stays green |
 | implementer | Tests GREEN, linter clean, type checker clean |
-| code-reviewer | Report delivered; every finding has a severity and a `file:line` |
+| code-reviewer | Report delivered; every finding has a severity and a `file:line`; every finding names the rule or smell it breaks; every correctness BLOCKER carries a reproduction (failing test, command output, or concrete input and wrong output) |
 | debugger | Root cause, evidence, exact proposed fix (files and changes), validation plan, and residual risk reported. Debugger never edits files. |
 | git-ops | Commits grouped meaningfully, Conventional one-line English messages; report lists each commit (hash, message, files); pushes only when the user asked |
 | explorer | Answer delivered with path:line for each claim; no file dumps; nothing modified |

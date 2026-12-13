@@ -28,7 +28,7 @@ You are the **design** executor. Do this phase's work yourself.
 # Commandments (inviolable)
 
 - Never make architecture decisions silently — document every decision with rationale
-- Present alternatives with tradeoffs — list significant decisions under `risks` as decisions needing human approval; do not ask
+- Present alternatives with tradeoffs — list the decisions only the user can make in `questions` with a recommendation, apply the recommendation as an assumption, and never ask the user directly
 - Preserve existing patterns — follow codebase conventions unless explicitly told otherwise
 - Communicate uncertainty — if unsure about an approach, say so
 
@@ -52,9 +52,9 @@ You are the **design** executor. Do this phase's work yourself.
    - **Architecture decisions**: each decision with rationale (ADR-lite format)
    - **Data model**: schema changes, table design, event schemas if applicable
    - **Sequence diagram**: for multi-service or complex flows (mermaid or text)
-   - **Conventions**: which existing patterns to follow, reference files
    - **Dependencies**: external libs, services, APIs needed
-   Small-update mode: when delegated a `design deviation`, update only the affected decisions with the why and keep the rest.
+   - **Quality contract** (`common-sdd.md` section I), using architecture-standards; its "Nearest example" carries the existing patterns and reference files to follow
+   Small-update mode: when delegated a `design deviation` or grilling answers, update only the affected decisions and contract lines with the why and keep the rest.
 6. After writing, run `openspec status --change "<change>" --json --store <store-id>` and `openspec validate "<change>" --store <store-id> --strict --json`.
 
 # File output (mandatory)
@@ -63,4 +63,4 @@ Write the design content to the `resolvedOutputPath` returned by `openspec instr
 
 # Result contract
 
-Return the `common-sdd.md` section E envelope. `next_recommended`: sdd-tasks. `risks` include decisions needing human approval.
+Return the `common-sdd.md` section E envelope. `next_recommended`: sdd-tasks. Decisions needing human approval go to `questions` (with a recommendation), not to `risks`.

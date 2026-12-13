@@ -50,7 +50,7 @@ Only `NEW` and `EXTEND` items go to RED. If every item is `SKIP`, or the value g
 
 0. Phase 0: build the test inventory and apply the value gate (see above) before anything else
 1. Read SDD spec and tasks when present; otherwise read required delegation acceptance scenarios
-2. Read existing test files to understand conventions and patterns; they are now also inventoried in Phase 0
+2. Read existing test files to understand conventions and patterns; they are now also inventoried in Phase 0. Write tests per the `code-standards` skill's test rule
 3. For each `NEW`/`EXTEND` scenario (GIVEN/WHEN/THEN), write one test (extend the existing file for `EXTEND`):
    - Naming: `test_{when}_{then_expected}` or project convention
    - One assertion per behavior, not per line of code

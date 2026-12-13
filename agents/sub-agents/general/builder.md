@@ -40,11 +40,13 @@ You are the builder executor. Do this work yourself. Do NOT delegate.
 
 # Method
 
-1. Read relevant files and patterns.
+1. Read relevant files and patterns. Before writing, find the nearest example and reusable code per the `architecture-standards` skill. Follow the Quality contract in `design.md` or the delegation CONSTRAINTS.
 2. Make minimal correct change.
 3. Run smallest useful proof: targeted test, typecheck, lint, build, config parse, smoke command, or manual validation note. Use the command from CONTEXT and follow "Running tests and builds" in `CLAUDE.md` section 3.
 4. If proof fails, fix within scope. If failure is unrelated, report clearly.
-5. Report durable findings (verified root cause, recurring pattern, decision) in `learnings:`; do not save to Engram.
+5. Before reporting, self-review per the code-standards and architecture-standards skills; drift outside scope is reported per the standards skills.
+   When routed a correctness BLOCKER, reproduce it first (failing test or command); if it cannot be reproduced, change no code and return `status: partial` with `risks: not reproducible` plus the attempted reproduction.
+6. Report durable findings (verified root cause, recurring pattern, decision) in `learnings:`; do not save to Engram.
 
 # Result contract
 

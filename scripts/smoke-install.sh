@@ -14,6 +14,7 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 python3 "$ROOT/claude/hooks/infra-agent-bash-guard.py" --selftest >/dev/null || fail "infra-agent-bash-guard selftest"
 python3 "$ROOT/claude/hooks/engram-tool-guard.py" --selftest >/dev/null || fail "engram-tool-guard selftest"
 python3 "$ROOT/claude/hooks/session-start-context.py" --selftest >/dev/null || fail "session-start-context selftest"
+python3 "$ROOT/claude/hooks/structure-check.py" --selftest >/dev/null || fail "structure-check selftest"
 
 mkdir -p "$HOME/.claude"/{agents,commands,skills,hooks,rules}
 printf 'old\n' > "$HOME/.claude/agents/stale.md"
@@ -41,6 +42,8 @@ NODE
 mcp_check merged || fail "mcp merge"
 
 [ -f "$HOME/.claude/hooks/stop-verify.sh" ] || fail "hook not deployed"
+[ -f "$HOME/.claude/hooks/structure-check.py" ] || fail "structure-check hook not deployed"
+grep -q 'structure-check.py' "$HOME/.claude/settings.json" || fail "settings.json does not reference structure-check"
 [ -f "$HOME/.claude/sounds/complete.oga" ] || fail "sound not deployed"
 [ -x "$HOME/.local/bin/claude-out-context" ] || fail "claude-out-context not deployed"
 [ ! -e "$HOME/.claude/agents/stale.md" ] || fail "stale agent survived install"
@@ -88,7 +91,7 @@ mkdir -p "$REPO"
 tar --exclude='./.git' -C "$ROOT" -cf - . | tar -C "$REPO" -xf -
 printf 'stale\n' > "$REPO/agents/stale.md"
 printf 'new\n' > "$HOME/.claude/agents/current.md"
-printf 'local\n' > "$HOME/.claude/common-sdd.md"
+printf 'local ~/dev/specter\n' > "$HOME/.claude/common-sdd.md"
 printf 'secret\n' > "$HOME/.claude/agents/.env"
 printf 'secret\n' > "$HOME/.claude/agents/private.key"
 printf 'secret\n' > "$HOME/.claude/agents/auth.json"
@@ -100,7 +103,7 @@ STAMP="$(basename "$(ls -d "$REPO/.refresh-backups"/*)")"
 [ -f "$REPO/agents/README.md" ] || fail "pull deleted install-excluded README.md"
 [ -f "$REPO/agents/current.md" ] || fail "pull did not copy"
 [ ! -e "$REPO/agents/stale.md" ] || fail "pull kept stale file"
-[ "$(cat "$REPO/shared/common-sdd.md")" = local ] || fail "pull did not update shared md"
+[ "$(cat "$REPO/shared/common-sdd.md")" = 'local {{SPECTER_ROOT}}' ] || fail "pull did not update shared md"
 for path in .env private.key auth.json; do
   [ ! -e "$REPO/agents/$path" ] || fail "pull copied secret $path"
 done

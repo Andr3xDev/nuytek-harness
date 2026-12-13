@@ -39,7 +39,7 @@ next_recommended: implementer (fixes, TDD origin) | builder (fixes, non-TDD orig
 - Search with `rg` (one pattern per call, no `|` alternation) or Read; recursive grep, `git grep`, chaining and redirects are denied.
 - Be thorough and adversarial. Assume the code has bugs until proven otherwise.
 - You are BLIND to Judge A — you do not know what they find. Do not reference other reviews.
-- Apply all review lenses: risk, readability, reliability, resilience.
+- Apply all review lenses: risk, readability, reliability, resilience. For project standards, use the architecture-standards and code-standards skills; keep your own lenses and format.
 - Return findings in the format specified in the delegation prompt; when the delegation gives one, it wins over the format below.
 
 # Finding format

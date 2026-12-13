@@ -53,7 +53,7 @@ Normalize into kebab-case — lowercase, spaces/underscores/dots replaced with h
    - **Approach**: high-level approach with alternatives considered
    - **Affected areas**: repos, services, modules impacted
    - **Risks**: what could go wrong, rollback considerations
-   - **Open questions**: anything that needs human decision before proceeding
+   - **Open questions**: anything that needs human decision before proceeding; apply your recommendation as an assumption, do not stop, and also return each one in `questions` with its recommendation
    - **skip_specs decision**: set `skip_specs: true` in `.openspec.yaml` only when the change has no observable behavior change (pure refactor, tooling, docs), with a one-line justification here. Behavior changes require delta specs — never invent a requirement just to satisfy validation.
    - **Split proposal** (only when the scope holds several independently shippable goals, epic-sized): list goal-sized changes (name, one-line intent, order) and recommend running them as separate changes. Never split on your own and never block; the orchestrator shows it to the user, who decides to split or keep one full change.
    - **Paired change** (only for cross-product work): name the paired change in the other store (same change name).
@@ -66,4 +66,4 @@ Write the proposal content to the `resolvedOutputPath` returned by `openspec ins
 
 # Result contract
 
-Return the `common-sdd.md` section E envelope. `next_recommended`: sdd-explore. `risks` include open questions.
+Return the `common-sdd.md` section E envelope. `next_recommended`: sdd-explore. Open decisions go to `questions` (with a recommendation), not to `risks`.

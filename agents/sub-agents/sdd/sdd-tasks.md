@@ -42,9 +42,9 @@ You are the **tasks** executor. Do this phase's work yourself.
    Parse `resolvedOutputPath` from the JSON response — write tasks.md there, not to an assumed path.
 3. Create tasks.md with:
    - Ordered, numbered tasks grouped by phase (setup, implementation, verification, integration), each as a `- [ ]` checkbox (`- [x]` once done) — the CLI counts 0 tasks for any other bullet format
-    - Each task: one specific action, files affected, and covered spec scenarios or proposal/design acceptance scenarios when `skip_specs: true`
+    - Each task: one specific action, files affected (with the folder for new files, from the Quality contract), existing code to reuse, expected exceptions to the `CLAUDE.md` section 3 signals with reason (or none), and covered spec scenarios or proposal/design acceptance scenarios when `skip_specs: true`
    - Dependencies between tasks clearly marked
-   - Estimated complexity per task (small/medium/large)
+   - Estimated complexity per task (small/medium/large); keep each task one reviewable unit and split larger ones
 
 4. Necessary code only (common-sdd.md section F): group tasks into units, each with a clear finish and a verification. Right-size the list to the change; no filler tasks.
 5. After writing, run `openspec status --change "<change>" --json --store <store-id>` and `openspec validate "<change>" --store <store-id> --strict --json`.
@@ -55,7 +55,7 @@ Write the tasks content to the `resolvedOutputPath` returned by `openspec instru
 
 # Result contract
 
-Return the `common-sdd.md` section E envelope. `risks` include complex task dependencies. `next_recommended`: test-writer (to start TDD red phase).
+Return the `common-sdd.md` section E envelope. `risks` include complex task dependencies; open decisions about the plan go to `questions` (with a recommendation). `next_recommended`: test-writer (to start TDD red phase).
 
 `next_recommended` is a suggestion, not a binding decision. The orchestrator (or the human)
 decides the actual implementation flow — TDD (`test-writer` → `implementer` → `code-reviewer`)

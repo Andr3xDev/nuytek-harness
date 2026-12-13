@@ -42,29 +42,30 @@ The authoritative role policy lives in `skills/skill-registry/SKILL.md`. Its man
 
 | Agent | Mandatory skill |
 |---|---|
-| builder | ponytail |
+| builder | ponytail, architecture-standards, code-standards |
 | quick-builder | none |
 | git-ops | caveman-commit |
-| implementer | ponytail |
-| test-writer | ponytail |
+| implementer | ponytail, architecture-standards, code-standards |
+| test-writer | ponytail, code-standards |
 | orchestrator | caveman, karpathy-guidelines |
-| sdd-propose, sdd-spec, sdd-design, sdd-tasks, sdd-archive | karpathy-guidelines, SDD protocol, md-style-guide |
+| sdd-propose, sdd-spec, sdd-tasks, sdd-archive | karpathy-guidelines, SDD protocol, md-style-guide |
+| sdd-design | karpathy-guidelines, SDD protocol, md-style-guide, architecture-standards |
 | sdd-explore, sdd-verify | karpathy-guidelines, SDD protocol (md-style-guide conditional) |
-| debugger, explorer, code-reviewer, judge-a, judge-b | karpathy-guidelines |
+| debugger, explorer | karpathy-guidelines |
+| code-reviewer, judge-a, judge-b | karpathy-guidelines, architecture-standards, code-standards |
 | aws, codegraph-ops, engram-ops, specter-ops | none — infrastructure |
 
 `caveman` is only injected into the user-facing primary (`orchestrator`).
 `ponytail` is mandatory only for code writers (`builder`, `implementer`, `test-writer`). `quick-builder` is a code writer that receives no skills.
 It is never injected into SDD, review, debugger, explorer, or infrastructure executors. `karpathy-guidelines`
-is mandatory for orchestration, strategy, SDD, review, exploration, and debugging.
+is mandatory for orchestration, strategy, SDD, review, exploration, and debugging. `architecture-standards` and `code-standards` are the quality standards for writers and reviewers; `grilling` is conditional for the orchestrator.
 
 Never delegate to external plugin agents (`cavecrew-builder`, `cavecrew-investigator`,
 `cavecrew-reviewer`, or any agent from the Caveman or Ponytail plugins); route only to named
 harness agents. Caveman and Ponytail are used only as skills, never as agents.
 
-Conditional skills (`find-docs`, `context-compact`, `skill-registry`, and the
-tracker skills `github-issue`, `github-pr`, `linear-issue`, `release-notes`)
-are injected only for roles and tasks listed in the registry. Judgment-day belongs only
+Conditional skills: `find-docs`, `context-compact`, `skill-registry`, `grilling`, the tracker skills (`github-issue`, `github-pr`, `linear-issue`, `release-notes`), and `architecture-standards` (for `sdd-propose`, `sdd-explore` and orchestrator architecture grilling rounds)
+are injected only for the roles and tasks listed in the registry. Judgment-day belongs only
 to the orchestrator, only on explicit user request, never the judges. Runtime plugin activation is separate from this
 delegation policy.
 

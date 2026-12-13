@@ -95,6 +95,7 @@ Loaded on demand.
 | Group | Skills |
 |---|---|
 | Quality | `karpathy-guidelines`, `judgment-day`, `md-style-guide` |
+| Standards | `architecture-standards`, `code-standards`, `grilling` |
 | Trackers / releases | `github-issue`, `github-pr`, `linear-issue`, `release-notes` |
 | Session / docs | `context-compact`, `find-docs`, `skill-registry` |
 
@@ -123,12 +124,13 @@ Custom slash commands.
 | `/clear-comments` | Audit noisy or stale comments |
 | `/clear-tests` | Audit low-value or overlapping tests |
 | `/clear-dead` | Audit unused code and orphan files; report first |
+| `/clear-structure` | Audit oversized files, crowded directories and architecture smells; report first |
 | `/codegraph` | Check or maintain CodeGraph indexes |
 | `/memory` | Review or curate Engram memory |
 | `/specter` | Manage OpenSpec stores, repos.yaml and spec health |
 | `/status` | Read-only snapshot: done, in progress, next step |
 | `/maintenance` | Health pass over Engram, CodeGraph and specs |
-| `/clear-full` | Run `clear-comments`, `clear-tests` and `clear-dead` with one combined report |
+| `/clear-full` | Run `clear-comments`, `clear-tests`, `clear-dead` and `clear-structure` with one combined report |
 | `/clean` | Post-merge cleanup of issue, worktree and local branch |
 | `/init-project` | Set up Engram, CodeGraph and OpenSpec store for a repo |
 
@@ -139,6 +141,7 @@ Custom slash commands.
 | Bash guard | Per-agent Bash allow-list; only `git-ops` may stage, commit, push (push only when the user asks) or manage worktrees |
 | `engram-tool-guard` | `PreToolUse` on `mem_delete` and `mem_merge_projects` (both Engram MCP prefixes): denies them for every agent except `engram-ops`, main thread included |
 | `session-start-context` | `SessionStart`: flags an unclear Engram project (outside a repo) and a missing CodeGraph index |
+| `structure-check` | `PostToolUse` on Edit, Write and MultiEdit: non-blocking hint when a source file or directory passes the `CLAUDE.md` section 3 signals (`--selftest` available) |
 | Irreversible-action prompt hook | Flags destructive database and disk operations |
 | Stop verify | On Stop, warns if tests or lint fail (never blocks) |
 | `codegraph prompt-hook` | CodeGraph context on each prompt |
