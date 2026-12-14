@@ -14,6 +14,7 @@ This skill is the target standard for **where code goes and how it connects**. H
 - New and changed code moves toward the target and never makes existing code worse. Do not restructure untouched code unless the task asks for it.
 - Related existing code that drifts from the target is not fixed. Report it as an observation, as `code-standards` defines it (the user decides; never auto-applied, also inside an approved run).
 - When new code misses the target, fix it or state why under `risks` (a design deviation follows `common-sdd.md` section G). An unexplained miss is the only real failure.
+- If the project has ADRs (`docs/adr/`) or a `GLOSSARY.md`, read them (never create or edit them): do not re-propose what an ADR decided unless the friction is real enough to reopen it, and say so; use the glossary's names.
 
 ## Principle zero: proportional complexity
 
@@ -38,6 +39,14 @@ Levels apply **per feature**: a small feature stays L1 inside an L3 system.
 3. **Dependencies point one way.** Inward toward the domain in layered code; downward in UI layers (feature, ui, data, util); never in cycles. Domain code knows no framework, database or provider.
 4. **No feature reaches into another feature's internals.** Shared code that two or more features need moves to a shared place; code used by one feature stays in that feature.
 5. **Every boundary that matters has a check.** A rule that only lives in prose drifts. Use the stack's tool (see the reference) when the project has one, and propose adding it when it does not.
+
+## Module depth
+
+Prefer deep modules: a small public API hiding a lot of implementation. A shallow module has an API nearly as complex as what it hides, and understanding one concept means bouncing through many tiny modules.
+
+- **Deletion test**: if deleting or inlining the module would concentrate complexity in one place, it earns its keep. If the complexity only moves to its callers unchanged, it is shallow: merge it (see Directory growth).
+- **The public API is the test surface.** Test through it. A pure function extracted only for testability, while the bugs live in how callers wire it, loses locality: keep it inside the module that uses it.
+- **A seam (port) pays off with two real implementations**, such as a production adapter and a test fake. One real implementation plus a hypothetical second is principle zero's Speculative layer.
 
 ## Directory growth
 
@@ -71,6 +80,7 @@ Directories grow; the question is how to split them well.
 Report these by name with `file:line` and the rule they break.
 
 - **Speculative layer**: pass-through use case, interface with one implementation and no boundary, wrapper that adds nothing.
+- **Shallow module**: fails the deletion test; its API is nearly as complex as its implementation, so it only adds a hop.
 - **Leaky abstraction**: generic port with provider-named errors, types or docs.
 - **Misplaced infrastructure**: caching, HTTP, persistence or framework annotations inside domain code.
 - **Cross-feature internals**: importing another feature's non-public files.
