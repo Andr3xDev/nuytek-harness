@@ -62,7 +62,7 @@ Only for issues, PRs, and releases written through the tracker skills. The templ
 1. Pick the variant from the skill's decision gates and load that file from `templates/`.
 2. Gather inputs from the conversation, diff, spec, or tracker MCP; ask only for what cannot be derived.
 3. Fill the template, then apply these rules and the skill's own rules.
-4. Return title and body separately. Publish only after showing the draft and getting explicit user OK.
+4. Return title and body separately. Publish only after showing the draft and getting explicit user OK; PRs follow the `github-pr` publish gate instead.
 
 ### Output Contract
 

@@ -32,5 +32,5 @@ Read `../md-style-guide/SKILL.md` first; this skill adds only PR rules.
 | Diff mixes unrelated changes | Flag it and suggest splitting before writing |
 | Breaking change or migration | Keep `Reviewer notes` and state the migration |
 | Base branch unknown | Ask; never guess |
-| User asks to publish | Show title and body, wait for user OK, then `mcp__github__create_pull_request` |
+| User asks to publish | `mcp__github__create_pull_request` directly; show title and body and wait for OK only when the user asks to review the draft |
 | Default | `templates/pull-request.md` |
