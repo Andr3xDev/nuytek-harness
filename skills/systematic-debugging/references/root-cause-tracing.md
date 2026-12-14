@@ -17,7 +17,7 @@ Bugs often show up deep in the call stack (a command run in the wrong directory,
 4. **Keep tracing up: what value was passed?** Example: `projectDir = ''`; an empty `cwd` resolves to the process working directory.
 5. **Find the original trigger.** Example: the test read `context.tempDir` before the setup hook had run, so the value was still empty.
 
-Fix at the original trigger (step 5), not at the symptom (step 1). Where practical, also propose validation at the layer that first received the bad value.
+Fix at the original trigger (step 5), not at the symptom (step 1). Validation at the layer that first received the bad value is not part of `proposed_fix` (single fix); note it under `risks` as an optional hardening for the user.
 
 ## Tracing without editing
 

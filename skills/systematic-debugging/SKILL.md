@@ -47,7 +47,7 @@ For flaky or timing-dependent failures, see `references/condition-based-waiting.
 1. **One fix at the root cause**, not the symptom. No "while I'm here" changes, no bundled refactors.
 2. **Regression test** only when it meets the test rule in `CLAUDE.md` section 3 (externally observable behavior, risk justifies it). Otherwise name the smallest proof (existing test, typecheck, command).
 3. **Validation plan**: the smallest check that proves the fix works and nothing else broke.
-4. **Architecture suspect.** When CONTEXT lists 3 or more earlier failed fixes (the orchestrator passes them), or each fix surfaced a new problem elsewhere, do not propose fix #N as another patch. Set `architecture-suspect` in `risks` and `next_recommended: none (user decision)`, with the coupling evidence (shared mutable state, a god unit, cross-feature internals, each fix breaking a different place), and recommend a structural change; the user decides.
+4. **Architecture suspect.** When CONTEXT lists 3 or more earlier failed fixes (the orchestrator passes them), or each fix surfaced a new problem elsewhere, do not propose fix #N as another patch. Return `status: done` when the root cause is proven, `partial` when it is not. Set `architecture-suspect` in `risks` and `next_recommended: none (user decision)`, with the coupling evidence (shared mutable state, a god unit, cross-feature internals, each fix breaking a different place), and recommend a structural change; the user decides.
 
 ## Red flags: stop, return to Phase 1
 

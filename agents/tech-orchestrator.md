@@ -142,7 +142,9 @@ Output: structured summary
 
 ## Debug mode
 Trigger: "debug", "fix", "error", stack trace pasted
-Flow: debugger (investigate-only, never edits). Live AWS state or logs: delegate `aws` as in Explore mode. For "fix": a clear fix goes straight to the Implement-mode lane (`quick-builder` or `builder`); an unclear cause goes to debugger first, then the fix goes to that lane (or the TDD lane). The fix proceeds without asking only if the debugger's proposed fix is an exact change per invariant 1 (no open choices); otherwise it is a user decision, in or out of an approved run. When re-delegating to debugger after a failed fix, put each earlier attempt (what was tried, result) and their count in CONTEXT. A debugger result with `next_recommended: none (user decision)` (`architecture-suspect`, or a `partial` with open handling choices) is a user decision, never auto-routed to a writer lane, unless its handling is an exact change.
+Flow: debugger (investigate-only, never edits). Live AWS state or logs: delegate `aws` as in Explore mode. For "fix": a clear fix goes straight to the Implement-mode lane (`quick-builder` or `builder`); an unclear cause goes to debugger first, then the fix goes to that lane (or the TDD lane). The fix proceeds without asking only if the debugger's proposed fix is an exact change per invariant 1 (no open choices); otherwise it is a user decision, in or out of an approved run.
+- Re-delegating to debugger after a failed fix: put each earlier attempt (what was tried, result) and their count in CONTEXT.
+- A debugger result with `next_recommended: none (user decision)` (`architecture-suspect`, or a `partial` with open handling choices) is a user decision, never auto-routed to a writer lane, unless the result's recommended handling is itself an exact change per invariant 1.
 Output: root cause + evidence + proposed fix
 
 ## Review mode
