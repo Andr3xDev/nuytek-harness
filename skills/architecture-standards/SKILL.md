@@ -18,7 +18,7 @@ This skill is the target standard for **where code goes and how it connects**. H
 
 ## Principle zero: proportional complexity
 
-The solution is as complex as the problem, never more. Every layer, interface or folder must pay for itself today. A pass-through layer, an interface with one implementation and no real boundary behind it, or a "future-proof" abstraction is a defect, not a virtue.
+The solution is as complex as the problem, never more. Every layer, interface or folder must pay for itself today. A pass-through layer, a seam that fails the Module depth test, or a "future-proof" abstraction is a defect, not a virtue.
 
 Use the **lowest level** that solves the problem, and move up only when a signal below appears:
 
@@ -44,9 +44,9 @@ Levels apply **per feature**: a small feature stays L1 inside an L3 system.
 
 Prefer deep modules: a small public API hiding a lot of implementation. A shallow module has an API nearly as complex as what it hides, and understanding one concept means bouncing through many tiny modules.
 
-- **Deletion test**: if deleting or inlining the module would concentrate complexity in one place, it earns its keep. If the complexity only moves to its callers unchanged, it is shallow: merge it (see Directory growth).
+- **Deletion test**: if deleting or inlining the module would concentrate complexity in one place, it earns its keep. If the complexity only moves to its callers unchanged, it is shallow: merge or inline it.
 - **The public API is the test surface.** Test through it. A pure function extracted only for testability, while the bugs live in how callers wire it, loses locality: keep it inside the module that uses it.
-- **A seam (port) pays off with two real implementations**, such as a production adapter and a test fake. One real implementation plus a hypothetical second is principle zero's Speculative layer.
+- **A seam (port) pays off with two real implementations**: a production adapter plus a second one, or a test fake the tests actually use. One real implementation plus a hypothetical second is a Speculative layer.
 
 ## Directory growth
 
@@ -68,7 +68,7 @@ Directories grow; the question is how to split them well.
 | Talking to a DB, API, queue, file system | Adapter/infrastructure (or `data` layer in UI stacks), behind a port only if the domain needs it. |
 | Cache, retry, rate limit around an external system | Decorator or wrapper of that adapter/port, in infrastructure. Not in domain or application. |
 | Errors | Named by what they mean in the domain (`TaskSourceUnavailable`), never by the provider (`LinearUnavailable`). Adapters translate provider errors; entry points map domain errors to transport (HTTP status, UI message). |
-| A port/interface | Named by role in the domain. Its contract (names, errors, docs) mentions no provider. If you only ever have one provider and no test fake, consider no port at all (principle zero). |
+| A port/interface | Named by role in the domain. Its contract (names, errors, docs) mentions no provider. Skip the port unless it passes the Module depth seam test. |
 | Config, wiring, DI | The composition root (`main`, app config, module definitions). Not in domain code. |
 | Shared UI component | Shared `ui` only when two or more features use it; otherwise inside the feature. |
 | Shared state | Owned by one store/service of the feature. Writable state stays private; expose read-only views and intent methods. |
@@ -79,8 +79,8 @@ Directories grow; the question is how to split them well.
 
 Report these by name with `file:line` and the rule they break.
 
-- **Speculative layer**: pass-through use case, interface with one implementation and no boundary, wrapper that adds nothing.
-- **Shallow module**: fails the deletion test; its API is nearly as complex as its implementation, so it only adds a hop.
+- **Speculative layer**: a layer, interface or wrapper that adds nothing (pass-through use case, seam failing the Module depth test).
+- **Shallow module**: a module whose public API is nearly as complex as what it hides; fails the deletion test, so it only adds a hop.
 - **Leaky abstraction**: generic port with provider-named errors, types or docs.
 - **Misplaced infrastructure**: caching, HTTP, persistence or framework annotations inside domain code.
 - **Cross-feature internals**: importing another feature's non-public files.
