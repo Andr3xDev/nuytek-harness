@@ -1,6 +1,6 @@
 ---
 name: grilling
-description: Interview the user in rounds to settle the decisions of a plan or design before anything is built - scope, behavior, architecture, code placement, implementation plan. Use it in the tech-orchestrator when planning (the user asks for a plan, or at the SDD gates: intent, design, plan), before delegating a change that creates a new module or feature, or whenever the user says "grill me", "pregúntame", or asks to stress-test a plan. Never for fixes, small adjustments, or exact changes.
+description: 'Interview the user in rounds to settle the decisions of a plan or design before anything is built - scope, behavior, architecture, code placement, implementation plan. Use it in the tech-orchestrator when planning (the user asks for a plan, or at the SDD gates: intent, design, plan), before delegating a change that creates a new module or feature, or whenever the user says "grill me", "pregúntame", or asks to stress-test a plan. Never for fixes, small adjustments, or exact changes.'
 license: MIT
 ---
 
