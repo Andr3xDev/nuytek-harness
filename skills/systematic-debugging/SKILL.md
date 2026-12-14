@@ -1,6 +1,6 @@
 ---
 name: systematic-debugging
-description: 'Find the root cause before proposing any fix. Use it for any bug, failing test, build failure, flaky test, or unexpected behavior; the debugger role loads it before proposing a fix, also under time pressure and when the cause looks obvious. Adapted for a read-only investigator: it reproduces and reads, it never edits.'
+description: 'Find the root cause before proposing any fix. Trigger: the read-only debugger diagnosing a bug, failing test, build failure, flaky test or unexpected behavior, even under time pressure or when the cause looks obvious. Writer roles do not load it.'
 license: MIT
 ---
 
@@ -36,7 +36,7 @@ Until Phase 1 is complete, you cannot propose fixes. Use it most when time is sh
 ## Phase 3: Hypothesis and read-only testing
 
 1. State one hypothesis: "I think X is the root cause because Y". Write it down.
-2. Test it with the smallest read-only experiment, one variable at a time: run the failing test or command, narrow the input, change an env var for one run, `git log`/`git show` on the suspect commit, read the code path. No code edits to test a hypothesis.
+2. Test it with the smallest read-only experiment, one variable at a time: run the failing test or command, narrow the input, `git log`/`git show` on the suspect commit, read the code path. No code edits to test a hypothesis. Experiments the debugger's Bash limits forbid (see its commandments, e.g. an env var for one run) go in the report as a next step, like instrumentation.
 3. Confirmed: go to Phase 4. Refuted: form a NEW hypothesis; do not stack guesses.
 4. When you do not know, say "I don't understand X". Do not pretend.
 
@@ -47,7 +47,7 @@ For flaky or timing-dependent failures, see `references/condition-based-waiting.
 1. **One fix at the root cause**, not the symptom. No "while I'm here" changes, no bundled refactors.
 2. **Regression test** only when it meets the test rule in `CLAUDE.md` section 3 (externally observable behavior, risk justifies it). Otherwise name the smallest proof (existing test, typecheck, command).
 3. **Validation plan**: the smallest check that proves the fix works and nothing else broke.
-4. **3+ failed fixes.** When the delegation says earlier fixes failed (count given by the orchestrator), or each fix surfaced a new problem elsewhere, do not propose fix #N as another patch. Set `architecture-suspect` in `risks` with the coupling evidence (shared state, hidden dependencies, each fix breaking a different place) and recommend the user decide on a structural change. Name the matching smells from `architecture-standards` (shared mutable state, cross-feature internals, god unit).
+4. **Architecture suspect.** When CONTEXT lists 3 or more earlier failed fixes (the orchestrator passes them), or each fix surfaced a new problem elsewhere, do not propose fix #N as another patch. Set `architecture-suspect` in `risks` and `next_recommended: none (user decision)`, with the coupling evidence (shared mutable state, a god unit, cross-feature internals, each fix breaking a different place), and recommend a structural change; the user decides.
 
 ## Red flags: stop, return to Phase 1
 
@@ -56,7 +56,7 @@ For flaky or timing-dependent failures, see `references/condition-based-waiting.
 - "It's probably X" with no evidence
 - "I don't fully understand but this might work"
 - Listing fixes before tracing the data flow
-- "One more fix attempt" after two or more
+- "One more fix attempt" after earlier fixes failed (Phase 4, item 4)
 - Each fix reveals a new problem elsewhere
 
 ## Common rationalizations
@@ -68,20 +68,11 @@ For flaky or timing-dependent failures, see `references/condition-based-waiting.
 | Just try this first | The first fix sets the pattern. Do it right from the start. |
 | I see the problem | Seeing a symptom is not knowing the root cause. |
 | Reference is too long | Partial understanding guarantees bugs. |
-| One more attempt (after 2+) | Three failures signal an architecture problem. |
-
-## Quick reference
-
-| Phase | Key activities | Success criteria |
-|---|---|---|
-| 1. Root cause | Read errors, reproduce, check changes, gather evidence, trace | Know WHAT breaks and WHY |
-| 2. Pattern | Find working examples, list differences | Differences identified |
-| 3. Hypothesis | One theory, one read-only experiment | Confirmed, or a new theory |
-| 4. Proposed fix | One root-cause fix, validation plan | Exact files and changes reported |
+| One more attempt | Repeated failures signal an architecture problem (Phase 4, item 4). |
 
 ## When no root cause is found
 
-If the investigation shows the cause is environmental, timing-dependent or external, report `status: partial`: what you investigated, what you ruled out, and the proposed handling for the writer lane (retry, timeout, clear error message, logging). Most "no root cause" cases are incomplete investigation, so re-check Phase 1 before concluding.
+If the investigation shows the cause is environmental, timing-dependent or external, report `status: partial`: what you investigated, what you ruled out, and the handling options for the writer lane (retry, timeout, clear error message, logging). Set `next_recommended: none (user decision)` unless the handling is an exact change. Most "no root cause" cases are incomplete investigation, so re-check Phase 1 before concluding.
 
 ## Supporting techniques
 

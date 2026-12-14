@@ -63,7 +63,7 @@ root_cause: detailed explanation
 evidence: file:line references and log lines
 proposed_fix: exact files and changes
 validation_plan: checks that prove the fix
-next_recommended: quick-builder | builder | implementer (TDD origin) | test-writer (if a regression test is warranted)
-risks: residual risk, recurrence risk, and related areas; `architecture-suspect` when the skill's 3+ failed fixes rule fires
+next_recommended: quick-builder | builder | implementer (TDD origin) | test-writer (if a regression test is warranted) | none (user decision)
+risks: residual risk, recurrence risk, and related areas; `architecture-suspect` when the skill's Phase 4 item 4 fires
 learnings: durable findings or none
 ```

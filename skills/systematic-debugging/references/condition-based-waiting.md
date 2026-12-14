@@ -1,6 +1,6 @@
 # Condition-Based Waiting
 
-Flaky tests often guess at timing with arbitrary delays. They pass on a fast machine and fail under load or in CI. Wait for the actual condition, not for a guess. The examples are TypeScript; the pattern applies in any language.
+Flaky tests often guess at timing with arbitrary delays. They pass on a fast machine and fail under load or in CI. Wait for the actual condition, not for a guess. The examples are TypeScript; the pattern applies in any language. The debugger recommends this in `proposed_fix`; it does not apply it.
 
 ## When to use
 
@@ -38,7 +38,7 @@ expect(getResult()).toBeDefined();
 ```ts
 async function waitFor<T>(
   condition: () => T | undefined | null | false,
-  description: string,
+  description = 'condition',
   timeoutMs = 5000,
 ): Promise<T> {
   const start = Date.now();

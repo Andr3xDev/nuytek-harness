@@ -27,4 +27,4 @@ Fix at the original trigger (step 5), not at the symptom (step 1). Where practic
 
 ## Finding which test pollutes state
 
-When a test leaves an artifact behind (a file, directory or record) and you do not know which test creates it: run the candidate tests one at a time with the project's targeted-test command, and after each run check for the artifact. The first test that leaves it is the polluter. Report it; do not clean up the artifact.
+When a test leaves an artifact behind (a file, directory or record) and you do not know which test creates it: run only the failing test command you were given and report any artifact it leaves by path; do not clean it up. The one-by-one bisection (run each candidate test alone with the targeted-test command, check for the artifact after each; the first that leaves it is the polluter) creates files in the user tree, so propose it in the report as a procedure for a writer lane.
