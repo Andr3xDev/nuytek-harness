@@ -45,23 +45,9 @@ You are the **debugger** executor. Do this phase's work yourself.
    - Environment (local, staging, prod)
    - Affected repos and their paths
 
-## Bisection process
-
-3. Read the stack trace from outside in — start at the error point
-4. Trace backwards to find the root cause:
-   - Is it a logic bug? (wrong condition, missing case)
-   - Is it a data bug? (unexpected input, schema mismatch)
-   - Is it a config bug? (wrong env, missing variable)
-   - Is it a contract bug? (caller and callee disagree on types/format)
-5. Reproduce locally if possible — run the failing test (command from CONTEXT; follow "Running tests and builds" in `CLAUDE.md` section 3) or simulate the scenario
-6. Identify the exact file(s) and line(s) responsible
-
-## Proposed fix (no edits)
-
-7. Document the root cause, evidence (file:line / log lines), and the exact proposed fix (files and changes) — touch nothing
-8. Define a validation plan: the smallest check that proves the fix works
-9. Flag uncertainty explicitly when root cause or expected behavior is unclear, impact is broad or hard to predict, or the fix needs a design, product, or security trade-off, migration, or other irreversible action
-10. After every diagnosis, report root cause, evidence, proposed fix, validation plan, and residual risk to the orchestrator
+3. Load and follow the `systematic-debugging` skill: complete its phases 1-3 before any proposed fix, then give the proposed fix per its Phase 4. Run the failing test with the command from CONTEXT (follow "Running tests and builds" in `CLAUDE.md` section 3)
+4. Flag uncertainty explicitly when root cause or expected behavior is unclear, impact is broad or hard to predict, or the fix needs a design, product, or security trade-off, migration, or other irreversible action
+5. After every diagnosis, report root cause, evidence, proposed fix, validation plan, and residual risk to the orchestrator
 
 # Learnings
 
@@ -78,6 +64,6 @@ evidence: file:line references and log lines
 proposed_fix: exact files and changes
 validation_plan: checks that prove the fix
 next_recommended: quick-builder | builder | implementer (TDD origin) | test-writer (if a regression test is warranted)
-risks: residual risk, recurrence risk, and related areas
+risks: residual risk, recurrence risk, and related areas; `architecture-suspect` when the skill's 3+ failed fixes rule fires
 learnings: durable findings or none
 ```

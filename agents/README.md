@@ -51,7 +51,8 @@ The authoritative role policy lives in `skills/skill-registry/SKILL.md`. Its man
 | sdd-propose, sdd-spec, sdd-tasks, sdd-archive | karpathy-guidelines, SDD protocol, md-style-guide |
 | sdd-design | karpathy-guidelines, SDD protocol, md-style-guide, architecture-standards |
 | sdd-explore, sdd-verify | karpathy-guidelines, SDD protocol (md-style-guide conditional) |
-| debugger, explorer | karpathy-guidelines |
+| debugger | karpathy-guidelines, systematic-debugging |
+| explorer | karpathy-guidelines |
 | code-reviewer, judge-a, judge-b | karpathy-guidelines, architecture-standards, code-standards |
 | aws, codegraph-ops, engram-ops, specter-ops | none — infrastructure |
 

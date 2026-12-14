@@ -4,7 +4,7 @@ description: "Trigger: update skills, skill registry, refresh skills, or role sk
 license: MIT
 metadata:
   author: custom
-  version: "1.4"
+  version: "1.5"
 ---
 
 ## Purpose
@@ -48,7 +48,7 @@ not a runtime plugin.
 | git-ops | caveman-commit |
 | test-writer | ponytail, code-standards |
 | implementer | ponytail, architecture-standards, code-standards |
-| debugger | karpathy-guidelines |
+| debugger | karpathy-guidelines, systematic-debugging |
 | explorer | karpathy-guidelines |
 | code-reviewer | karpathy-guidelines, architecture-standards, code-standards |
 | judge-a | karpathy-guidelines, architecture-standards, code-standards |
@@ -88,6 +88,7 @@ Apply a conditional skill only when both the role and task trigger match.
 | architecture-standards | `/home/andrex/.claude/skills/architecture-standards/SKILL.md` |
 | code-standards | `/home/andrex/.claude/skills/code-standards/SKILL.md` |
 | grilling | `/home/andrex/.claude/skills/grilling/SKILL.md` |
+| systematic-debugging | `/home/andrex/.claude/skills/systematic-debugging/SKILL.md` |
 | find-docs | `/home/andrex/.claude/skills/find-docs/SKILL.md` |
 | context-compact | `/home/andrex/.claude/skills/context-compact/SKILL.md` |
 | skill-registry | `/home/andrex/.claude/skills/skill-registry/SKILL.md` |
