@@ -14,10 +14,11 @@ This skill is the target standard for **where code goes and how it connects**. H
 - New and changed code moves toward the target and never makes existing code worse. Do not restructure untouched code unless the task asks for it.
 - Related existing code that drifts from the target is not fixed. Report it as an observation, as `code-standards` defines it (the user decides; never auto-applied, also inside an approved run).
 - When new code misses the target, fix it or state why under `risks` (a design deviation follows `common-sdd.md` section G). An unexplained miss is the only real failure.
+- If the project has ADRs (`docs/adr/`) or a `GLOSSARY.md`, read them (never create or edit them): do not re-propose what an ADR decided unless the friction is real enough to reopen it, and say so; use the glossary's names.
 
 ## Principle zero: proportional complexity
 
-The solution is as complex as the problem, never more. Every layer, interface or folder must pay for itself today. A pass-through layer, an interface with one implementation and no real boundary behind it, or a "future-proof" abstraction is a defect, not a virtue.
+The solution is as complex as the problem, never more. Every layer, interface or folder must pay for itself today. A pass-through layer, a seam that fails the seam rule in Module depth, or a "future-proof" abstraction is a defect, not a virtue.
 
 Use the **lowest level** that solves the problem, and move up only when a signal below appears:
 
@@ -39,6 +40,14 @@ Levels apply **per feature**: a small feature stays L1 inside an L3 system.
 4. **No feature reaches into another feature's internals.** Shared code that two or more features need moves to a shared place; code used by one feature stays in that feature.
 5. **Every boundary that matters has a check.** A rule that only lives in prose drifts. Use the stack's tool (see the reference) when the project has one, and propose adding it when it does not.
 
+## Module depth
+
+Prefer deep modules: a small public API hiding a lot of implementation. A shallow module has an API nearly as complex as what it hides, and understanding one concept means bouncing through many tiny modules.
+
+- **Deletion test**: if deleting or inlining the module would concentrate complexity in one place, it earns its keep. If the complexity only moves to its callers unchanged, it is shallow: merge or inline it.
+- **The public API is the test surface.** Test through it. This is about module placement, not function extraction: a private helper inside the module is fine (`code-standards` rule 2). Do not promote it to a separate public module or export it just for tests, while the bugs live in how callers wire it: that loses locality.
+- **Seam rule**: a port to a real external system the domain needs (DB, queue, third-party API) is a legitimate boundary even with one adapter and no fake. Any other seam (an internal abstraction with no real boundary behind it) pays off only with two real implementations: a production one plus a second one, or a test fake the tests actually use. One real implementation plus a hypothetical second is a Speculative layer.
+
 ## Directory growth
 
 Directories grow; the question is how to split them well.
@@ -59,7 +68,7 @@ Directories grow; the question is how to split them well.
 | Talking to a DB, API, queue, file system | Adapter/infrastructure (or `data` layer in UI stacks), behind a port only if the domain needs it. |
 | Cache, retry, rate limit around an external system | Decorator or wrapper of that adapter/port, in infrastructure. Not in domain or application. |
 | Errors | Named by what they mean in the domain (`TaskSourceUnavailable`), never by the provider (`LinearUnavailable`). Adapters translate provider errors; entry points map domain errors to transport (HTTP status, UI message). |
-| A port/interface | Named by role in the domain. Its contract (names, errors, docs) mentions no provider. If you only ever have one provider and no test fake, consider no port at all (principle zero). |
+| A port/interface | Named by role in the domain. Its contract (names, errors, docs) mentions no provider. Skip the port unless it passes the seam rule in Module depth. |
 | Config, wiring, DI | The composition root (`main`, app config, module definitions). Not in domain code. |
 | Shared UI component | Shared `ui` only when two or more features use it; otherwise inside the feature. |
 | Shared state | Owned by one store/service of the feature. Writable state stays private; expose read-only views and intent methods. |
@@ -70,7 +79,8 @@ Directories grow; the question is how to split them well.
 
 Report these by name with `file:line` and the rule they break.
 
-- **Speculative layer**: pass-through use case, interface with one implementation and no boundary, wrapper that adds nothing.
+- **Speculative layer**: a layer, interface or wrapper that adds nothing (pass-through use case, seam failing the seam rule in Module depth).
+- **Shallow module**: a module whose own public API is nearly as complex as what it hides; fails the deletion test, so it only adds a hop. When both seem to apply, report the one closer to the root: Speculative layer when the thing should not exist, Shallow module when the module should exist but absorb more.
 - **Leaky abstraction**: generic port with provider-named errors, types or docs.
 - **Misplaced infrastructure**: caching, HTTP, persistence or framework annotations inside domain code.
 - **Cross-feature internals**: importing another feature's non-public files.

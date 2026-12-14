@@ -94,7 +94,7 @@ Loaded on demand.
 
 | Group | Skills |
 |---|---|
-| Quality | `karpathy-guidelines`, `judgment-day`, `md-style-guide` |
+| Quality | `karpathy-guidelines`, `judgment-day`, `md-style-guide`, `systematic-debugging` |
 | Standards | `architecture-standards`, `code-standards`, `grilling` |
 | Trackers / releases | `github-issue`, `github-pr`, `linear-issue`, `release-notes` |
 | Session / docs | `context-compact`, `find-docs`, `skill-registry` |

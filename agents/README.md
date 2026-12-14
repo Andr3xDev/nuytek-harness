@@ -51,14 +51,15 @@ The authoritative role policy lives in `skills/skill-registry/SKILL.md`. Its man
 | sdd-propose, sdd-spec, sdd-tasks, sdd-archive | karpathy-guidelines, SDD protocol, md-style-guide |
 | sdd-design | karpathy-guidelines, SDD protocol, md-style-guide, architecture-standards |
 | sdd-explore, sdd-verify | karpathy-guidelines, SDD protocol (md-style-guide conditional) |
-| debugger, explorer | karpathy-guidelines |
+| debugger | karpathy-guidelines, systematic-debugging |
+| explorer | karpathy-guidelines |
 | code-reviewer, judge-a, judge-b | karpathy-guidelines, architecture-standards, code-standards |
 | aws, codegraph-ops, engram-ops, specter-ops | none — infrastructure |
 
 `caveman` is only injected into the user-facing primary (`orchestrator`).
 `ponytail` is mandatory only for code writers (`builder`, `implementer`, `test-writer`). `quick-builder` is a code writer that receives no skills.
 It is never injected into SDD, review, debugger, explorer, or infrastructure executors. `karpathy-guidelines`
-is mandatory for orchestration, strategy, SDD, review, exploration, and debugging. `architecture-standards` and `code-standards` are the quality standards for writers and reviewers; `grilling` is conditional for the orchestrator.
+is mandatory for orchestration, strategy, SDD, review, exploration, and debugging; `systematic-debugging` is the debugger's method. `architecture-standards` and `code-standards` are the quality standards for writers and reviewers; `grilling` is conditional for the orchestrator.
 
 Never delegate to external plugin agents (`cavecrew-builder`, `cavecrew-investigator`,
 `cavecrew-reviewer`, or any agent from the Caveman or Ponytail plugins); route only to named
